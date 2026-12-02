@@ -67,6 +67,7 @@ import { ar } from "./ar.ts";
 import { he } from "./he.ts";
 import { vi } from "./vi.ts";
 import { hu } from "./hu.ts";
+import { th } from "./th.ts";
 import { clockPart, num, setNumberLocale } from "./plural.ts";
 import { matchLocale } from "./match.ts";
 import { firstWeekdayFromOs } from "./weekday.ts";
@@ -91,6 +92,7 @@ const DICTS: Record<string, Dict> = {
   he,
   vi,
   hu,
+  th,
 };
 
 /**
@@ -116,6 +118,7 @@ export const LOCALES: { code: string; label: string }[] = [
   { code: "zh-hant", label: "繁體中文" },
   { code: "ko", label: "한국어" },
   { code: "vi", label: "Tiếng Việt" },
+  { code: "th", label: "ไทย" },
   { code: "ar", label: "العربية" },
   { code: "he", label: "עברית" },
 ];

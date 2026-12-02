@@ -52,6 +52,7 @@ import { ar } from "../src/i18n/ar.ts";
 import { he } from "../src/i18n/he.ts";
 import { vi } from "../src/i18n/vi.ts";
 import { hu } from "../src/i18n/hu.ts";
+import { th } from "../src/i18n/th.ts";
 import { setNumberLocale } from "../src/i18n/plural.ts";
 import { matchLocale } from "../src/i18n/match.ts";
 import { firstWeekdayFromOs } from "../src/i18n/weekday.ts";
@@ -81,6 +82,7 @@ const DICTS: Record<string, Any> = {
   he: he as Any,
   vi: vi as Any,
   hu: hu as Any,
+  th: th as Any,
 };
 
 const KEYS = Object.keys(ja);
@@ -751,7 +753,7 @@ const INFLECTS: Record<string, string[]> = {
  *
  * `INFLECTS` と合わせて `DICTS` を覆い切る。**覆えていなければ下のテストが落ちる。**
  */
-const NO_PLURAL = ["ja", "zh", "zh-hant", "ko", "vi", "hu"];
+const NO_PLURAL = ["ja", "zh", "zh-hant", "ko", "vi", "hu", "th"];
 
 /**
  * **2〜4 と 5〜 で形が変わる位置**（露語の few と many）。`INFLECTS` は 1 と 2 しか比べないので、
@@ -825,6 +827,7 @@ const APPKIT_CANCEL: Record<string, string> = {
   he: "ביטול",
   vi: "Hủy",
   hu: "Mégsem",
+  th: "ยกเลิก",
 };
 
 test("確認画面のキャンセルの語は、AppKit の Cancel と同じであること（macOS の Esc）", () => {
@@ -1138,6 +1141,17 @@ const SAME_AS_EN: Record<string, string[]> = {
     "rejectChip", // 記号と数だけ
   ],
   hu: [
+    "actualSizeBadge", // `1:1`
+    "appName",
+    "burstChipShort", // `▤ 12`: 記号と数だけ
+    "exifIso",
+    "keyCtrl",
+    "kindRaw",
+    "listSeparator",
+    "rejectChip", // 記号と数だけ
+    "wizardCapped", // 数だけ
+  ],
+  th: [
     "actualSizeBadge", // `1:1`
     "appName",
     "burstChipShort", // `▤ 12`: 記号と数だけ
@@ -1465,6 +1479,7 @@ test("辞書のコードの選び方（梯子）", () => {
   assert.equal(pick("iw"), "he");
   assert.equal(pick("vi-VN"), "vi");
   assert.equal(pick("hu-HU"), "hu");
+  assert.equal(pick("th-TH"), "th");
 
   // **スペイン語は地域で本国と中南米に割れる**（dev #17）
   assert.equal(pick("es-ES"), "es", "本国はそのまま");
@@ -1493,8 +1508,8 @@ test("辞書のコードの選び方（梯子）", () => {
   assert.equal(pick("yue"), "zh-hant", "裸の広東語も繁体字へ");
 
   // 持っていない言語は `null`（呼び出し側が英語へ倒す）
-  assert.equal(pick("th-TH"), null);
-  assert.equal(matchLocale(["th-TH", "es-CL"], has), "es-419", "先に当たったものを採る");
+  assert.equal(pick("pl-PL"), null);
+  assert.equal(matchLocale(["pl-PL", "es-CL"], has), "es-419", "先に当たったものを採る");
   assert.equal(matchLocale([], has), null);
 });
 

@@ -460,6 +460,30 @@ static HU: MenuText = MenuText {
     help: "Súgó",
 };
 
+static TH: MenuText = MenuText {
+    about: "เกี่ยวกับ%[tt]@",
+    settings: "การตั้งค่า…",
+    services: "บริการ",
+    hide: "ซ่อน%[tt]@",
+    hide_others: "ซ่อนอื่นๆ",
+    quit: "ออกจาก%[tt]@",
+    file: "ไฟล์",
+    close_window: "ปิดหน้าต่าง",
+    edit: "แก้ไข",
+    undo: "เลิกทำ",
+    redo: "ทำกลับมาใหม่",
+    cut: "ตัด",
+    copy: "คัดลอก",
+    paste: "วาง",
+    select_all: "เลือกทั้งหมด",
+    view: "มุมมอง",
+    fullscreen: "เข้าสู่โหมดเต็มหน้าจอ",
+    window: "หน้าต่าง",
+    minimize: "ย่อ",
+    zoom: "ซูม",
+    help: "วิธีใช้",
+};
+
 /// 辞書のコードと、その語。**`ui/src/i18n/index.ts` の `DICTS` と同じ顔ぶれ**
 static TEXTS: &[(&str, &MenuText)] = &[
     ("en", &EN),
@@ -478,6 +502,7 @@ static TEXTS: &[(&str, &MenuText)] = &[
     ("he", &HE),
     ("vi", &VI),
     ("hu", &HU),
+    ("th", &TH),
 ];
 
 /// 辞書のコードに対応する語を返す。**知らないコードは英語へ倒す**
@@ -696,13 +721,13 @@ mod tests {
     #[test]
     fn the_provisional_guess_is_the_shared_rule() {
         assert_eq!(provisional(&["zh-TW".into()]), "zh-hant");
-        assert_eq!(provisional(&["th-TH".into()]), "en");
+        assert_eq!(provisional(&["pl-PL".into()]), "en");
     }
 
     /// 知らないコードは英語へ倒す（画面から来ることは無いが、倒す先を決めておく）
     #[test]
     fn an_unknown_code_falls_back_to_english() {
-        assert_eq!(text_for("th").file, "File");
+        assert_eq!(text_for("pl").file, "File");
         assert_eq!(text_for("ja").file, "ファイル");
     }
 }
