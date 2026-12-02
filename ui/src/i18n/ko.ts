@@ -620,7 +620,7 @@ export const ko: Dict = {
     "크게 보는 화면에서 다음 사진으로 넘어갈 때(화살표 키·넘기기 버튼·아래 띠·판정 뒤의 자동 넘김)와 슬라이드쇼가 다음으로 넘어갈 때의 효과입니다. 슬라이드는 누른 방향으로 흐릅니다. OS 설정에서 애니메이션을 줄여 두었다면 무엇을 골라도 움직이지 않습니다.",
   settingsAutoplay: "USB나 SD 카드를 꽂았을 때",
   settingsAutoplayNote:
-    "설치 프로그램판 pictkura와 Microsoft Store판은 꽂았을 때의 선택지에 “pictkura で写真を取り込む”(pictkura로 사진 가져오기)가 나옵니다 (항목 이름은 일본어로 표시됩니다) (휴대용판은 나오지 않습니다). 고르기 전에는 실행되지 않습니다. 한 번 고르면 Windows가 그 종류(메모리 카드와 USB 드라이브는 따로)의 기본 동작으로 기억하고, 다음부터는 같은 종류를 꽂을 때마다 가져오기 화면이 열립니다. 꽂았을 때의 기본 동작은 Windows의 ‘자동 실행’ 설정에서 바꿀 수 있습니다.",
+    "설치 프로그램판 pictkura와 Microsoft Store판은 꽂았을 때의 선택지에 “pictkura で写真を取り込む”(pictkura로 사진 가져오기)가 나옵니다 (항목 이름은 일본어로 표시되며, 영어판 MSI에서는 “Import photos with pictkura”로 표시됩니다). 휴대용판에는 나오지 않습니다. 고르기 전에는 실행되지 않습니다. 한 번 고르면 Windows가 그 종류(메모리 카드와 USB 드라이브는 따로)의 기본 동작으로 기억하고, 다음부터는 같은 종류를 꽂을 때마다 가져오기 화면이 열립니다. 꽂았을 때의 기본 동작은 Windows의 ‘자동 실행’ 설정에서 바꿀 수 있습니다.",
   settingsAutoplayOpenWindows: "Windows 자동 실행 설정 열기",
   settingsGraphics: "그래픽",
   settingsHardwareAccelerationToggle: "그래픽 가속 사용",
