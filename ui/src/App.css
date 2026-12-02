@@ -3585,6 +3585,8 @@ input[type="range"]:focus-visible {
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
+  /* ボタンは既定ではページの字体を継がない。継がないと、タイ語が Tahoma・欧文が Arial で出た（#390 の win） */
+  font-family: inherit;
   font-size: var(--fs-sm);
 }
 .about-links button:hover:not(:disabled),
