@@ -1546,6 +1546,9 @@ pub enum ThumbOutcome {
     /// クラウドにしか実体が無いので、自動パスでは何もしなかった。
     /// ユーザーがその場所を見たとき（可視要求）に初めて処理する
     Deferred,
+    /// クラウドにしか実体が無い写真が見えたので OS に絵を頼んだが、OS がまだ作っている途中だった。
+    /// 何も書いていない（素性は書いたことがある）。少し後で頼み直す（[`ThumbQueue::retry_later`]）
+    CloudPending,
     /// サムネイルが要らない形式（SVG）。原本をそのまま一覧へ出す
     NotNeeded,
     /// **出せる絵が無い**RAW。ファイルを最後まで探してプレビューが1枚も
@@ -1997,7 +2000,19 @@ fn process_video(
         )));
     };
 
-    let thumb = crate::resize::shrink_to_fit(&img, thumb_size);
+    publish_os_thumb(db, thumbs_dir, thumb_size, id, record, &img)
+}
+
+/// OSから借りた絵（動画のコマ・クラウドにしか無い写真）を、そのまま本番のサムネイルとして置く
+fn publish_os_thumb(
+    db: &mut Db,
+    thumbs_dir: &Path,
+    thumb_size: u32,
+    id: i64,
+    record: &crate::MediaRecord,
+    img: &image::DynamicImage,
+) -> Result<ThumbOutcome, ThumbError> {
+    let thumb = crate::resize::shrink_to_fit(img, thumb_size);
     let webp_path = thumb_path_for(thumbs_dir, id, "webp");
     ensure_parent(&webp_path)?;
     let rgb = crate::resize::flatten_onto_white(&thumb);
@@ -2090,7 +2105,12 @@ pub fn process_one_job(
     // これを消すにはファイルを開かずにサムネイルを得る経路
     //（WindowsのShellサムネイル）が要る。plan.md 第7部の未着手に置いた
     // 前もって作る仕事（[`Job::Pregen`]）も開かない——利用者はまだ見ていない（2026-11-18 利用者）
-    if job != Job::Visible && crate::cloud::is_cloud_only_path(src) {
+    //
+    // **見えたタイルも開かない**（Windows。2026-12-02 利用者「サムネイルだけなら落としてほしくない」、
+    // pictkura-dev #59）。絵は OneDrive がエクスプローラーに渡すものを Shell から借りる。落としてよいのは
+    // 利用者が写真を大きく開いたときだけ。ほかの OS はまだ借りる道が無いので、見えたら今までどおり開く
+    let cloud_only = crate::cloud::is_cloud_only_path(src);
+    if cloud_only && (job != Job::Visible || CLOUD_THUMBS_FROM_OS) {
         // 絵は諦めるが、**素性はOSが持っている**（段階H）。同期クライアントが
         // 置いたぶんだけが返るので、ここで問い合わせても
         // 1バイトも落ちない（根拠は `shell::metadata` の説明。長さだけが
@@ -2128,7 +2148,21 @@ pub fn process_one_job(
                 }
             }
         }
-        return Ok(ThumbOutcome::Deferred);
+        if job != Job::Visible {
+            return Ok(ThumbOutcome::Deferred);
+        }
+        // 素性を書いたので行の版が進んでいることがある。置くときの照合は読み直した行で
+        let record = db.get_by_id(id)?.ok_or(ThumbError::NotFound(id))?;
+        return match crate::shell::cloud_thumbnail(&record.path, thumb_size) {
+            crate::shell::CloudThumb::Ready(img) => {
+                publish_os_thumb(db, thumbs_dir, thumb_size, id, &record, &img)
+            }
+            crate::shell::CloudThumb::Pending => Ok(ThumbOutcome::CloudPending),
+            // 失敗として数える（3回でこの起動の間は頼まない）。タイルは枠のまま、大きく開けば落ちてくる
+            crate::shell::CloudThumb::Unavailable => Err(ThumbError::Io(std::io::Error::other(
+                "OSがクラウドにしか無いファイルのサムネイルを出せない",
+            ))),
+        };
     }
 
     // 動画は画素の道が根本的に違う（第9部）。EXIFも無いので、
@@ -2421,6 +2455,13 @@ pub const THUMB_STATE_NO_PREVIEW: i64 = 4;
 /// フルデコード失敗を延々繰り返すため、セッション内で見切りをつける。
 const MAX_FAILURES: u32 = 3;
 
+/// 見えたタイルのクラウドにしか無い写真を、開かずに OS から借りるか（[`process_one_job`]）。道が在るのは Windows だけ
+const CLOUD_THUMBS_FROM_OS: bool = cfg!(windows);
+
+/// OS が「作っている途中」と答えた写真を頼み直すまでの間（[`ThumbQueue::retry_later`]）。spike では 1 秒で
+/// ほぼ届き、PNG は数分かかった。合わせて約1分で諦めて失敗として数える
+const CLOUD_RETRY_DELAYS_MS: [u64; 7] = [500, 1_000, 2_000, 4_000, 8_000, 15_000, 30_000];
+
 /// 優先の列（原寸を解いて本番を作る仕事）の長さの上限。画面と前後の控え（4K のいちばん小さいタイルで数百枚）は
 /// 収まり、帯を速く送ったときの通り過ぎた写真は残さない長さ
 const PRIORITY_MAX: usize = 512;
@@ -2451,12 +2492,41 @@ struct QueueState {
     /// 画面から去ったので優先の列から自動の列へ降ろした id（[`ThumbQueue::demote`]）。読み終えた写真なので、また
     /// 見えたら優先の列へ戻す（自動の列に居ても「未読」とは見なさない）。取り出されたら外す
     demoted: HashSet<i64>,
+    /// OS が「作っている途中」と答えた、クラウドにしか無い写真（[`ThumbQueue::retry_later`]）。時刻が来たら優先の列へ戻す
+    later: Vec<(std::time::Instant, i64)>,
+    /// 上の頼み直しの回数。絵が届くか、諦めるか、画面から去ったら外す
+    later_tries: HashMap<i64, u32>,
     shutdown: bool,
 }
 
 impl QueueState {
     fn blocked(&self, id: i64) -> bool {
         self.failures.get(&id).copied().unwrap_or(0) >= MAX_FAILURES
+    }
+
+    /// 頼み直す時刻の来た写真を優先の列へ戻す。処理中のものは待たせる（次の周で戻す）。
+    /// 返すのは、まだ時刻の来ていない中でいちばん早い時刻
+    fn promote_due(&mut self, now: std::time::Instant) -> Option<std::time::Instant> {
+        let mut next: Option<std::time::Instant> = None;
+        let mut i = 0;
+        while i < self.later.len() {
+            let (at, id) = self.later[i];
+            if at > now || self.processing.contains(&id) {
+                next = Some(next.map_or(at, |n| n.min(at)));
+                i += 1;
+                continue;
+            }
+            self.later.swap_remove(i);
+            if self.blocked(id) || self.priority.contains(&id) {
+                continue;
+            }
+            // 自動の列に居たら優先の列へ移す（自動の列はクラウドにしか無い写真の絵を作らない）
+            self.pending.retain(|&p| p != id);
+            self.pregen.retain(|&p| p != id);
+            self.queued.insert(id);
+            self.priority.push_back(id);
+        }
+        next
     }
 }
 
@@ -2546,6 +2616,8 @@ impl ThumbQueue {
                     pregen_limit: 1,
                     pregen_skip: HashSet::new(),
                     demoted: HashSet::new(),
+                    later: Vec::new(),
+                    later_tries: HashMap::new(),
                     shutdown: false,
                 }),
                 cvar: Condvar::new(),
@@ -2677,6 +2749,7 @@ impl ThumbQueue {
             if state.shutdown {
                 return None;
             }
+            let wake_at = state.promote_due(std::time::Instant::now());
             let next = match state.priority.pop_front() {
                 Some(id) => Some((id, Job::Visible)),
                 None => match state.pending.pop_front() {
@@ -2691,16 +2764,28 @@ impl ThumbQueue {
                 state.queued.remove(&id);
                 state.demoted.remove(&id);
                 state.processing.insert(id);
+                state.later.retain(|&(_, l)| l != id);
                 if job == Job::Pregen {
                     state.pregen_running.insert(id);
                 }
                 return Some((id, job));
             }
-            state = self
-                .inner
-                .cvar
-                .wait(state)
-                .unwrap_or_else(|e| e.into_inner());
+            state = match wake_at {
+                // 頼み直しを待つ写真が在る: その時刻までに誰も起こさなければ、自分で起きて戻す
+                Some(at) => {
+                    let wait = at.saturating_duration_since(std::time::Instant::now());
+                    self.inner
+                        .cvar
+                        .wait_timeout(state, wait)
+                        .unwrap_or_else(|e| e.into_inner())
+                        .0
+                }
+                None => self
+                    .inner
+                    .cvar
+                    .wait(state)
+                    .unwrap_or_else(|e| e.into_inner()),
+            };
         }
     }
 
@@ -2714,6 +2799,32 @@ impl ThumbQueue {
             drop(state);
             self.inner.cvar.notify_all();
         }
+    }
+
+    /// OS が「作っている途中」と答えた写真を、少し後で優先の列へ戻す（[`ThumbOutcome::CloudPending`]）。
+    /// 何回目の頼み直しかを返す。回数を使い切ったら `None`（呼ぶ側は失敗として数える）
+    pub fn retry_later(&self, id: i64) -> Option<u32> {
+        let mut state = self.lock_state();
+        let tries = state.later_tries.get(&id).copied().unwrap_or(0) + 1;
+        let Some(&delay) = CLOUD_RETRY_DELAYS_MS.get(tries as usize - 1) else {
+            state.later_tries.remove(&id);
+            return None;
+        };
+        state.later_tries.insert(id, tries);
+        state.later.retain(|&(_, l)| l != id);
+        let at = std::time::Instant::now() + std::time::Duration::from_millis(delay);
+        state.later.push((at, id));
+        drop(state);
+        // 眠っている働き手に、起きる時刻を計り直させる
+        self.inner.cvar.notify_all();
+        Some(tries)
+    }
+
+    /// 頼み直しの回数を忘れる（絵が届いた・失敗として数えた）
+    pub fn forget_retry(&self, id: i64) {
+        let mut state = self.lock_state();
+        state.later_tries.remove(&id);
+        state.later.retain(|&(_, l)| l != id);
     }
 
     /// 処理を終えたが、もう一度解く（ファイルが書き換え途中・行が変わった）。[`Self::complete`] と違い、
@@ -2758,6 +2869,9 @@ impl ThumbQueue {
             }
             !hit
         });
+        // 頼み直しを待っていた写真も、見えなくなったので頼まない。また見えたら一覧が頼み直す
+        state.later.retain(|(_, id)| !target.contains(id));
+        state.later_tries.retain(|id, _| !target.contains(id));
         let n = moved.len();
         // `queued` には居たまま（列を移るだけ）なので、重複防止も崩れない
         state.demoted.extend(moved.iter().copied());
@@ -3017,10 +3131,27 @@ impl ThumbnailService {
                             // 見送った写真（クラウドにしか無い等）を利用者が開いて本番ができた。見送りの数から外す
                             // （「残り」は本番の無い数から見送りを引くので、残すと少なく数える）
                             queue.unskip_pregen(id);
+                            queue.forget_retry(id);
                         }
                         let camera = CameraWrite::between(camera_before, db.camera_id_of_media(id));
                         let stale = matches!(result, Ok(ThumbOutcome::Stale));
                         finish_job(&queue, &db, id, version_before, stale);
+                        // OS がまだ作っている: 少し後で頼み直す。知らせるのは最初の1回だけ（素性を書いたのはその回）
+                        // ——毎回知らせると、一覧が描き直して同じ写真をすぐ頼み、待たずに OS を叩き続ける
+                        let mut result = result;
+                        let mut notify = true;
+                        if matches!(result, Ok(ThumbOutcome::CloudPending)) {
+                            match queue.retry_later(id) {
+                                Some(tries) => notify = tries == 1,
+                                None => {
+                                    result = Err(ThumbError::Io(std::io::Error::other(
+                                        "OSがクラウドにしか無いファイルのサムネイルを作り終えなかった",
+                                    )));
+                                }
+                            }
+                        } else if result.is_err() {
+                            queue.forget_retry(id);
+                        }
                         // 失敗（壊れた画像等）は回数を記録する。上限を超えたIDは
                         // 以後の再投入が無視される（無限リトライ防止）
                         // 読めなかった新しい写真は「読み込み中」の束に残り、読み込みが一段落したところでまとめて
@@ -3038,9 +3169,11 @@ impl ThumbnailService {
                         // ワーカーが1本静かに消え、しかも「落ちない」ぶん誰も
                         // 気付かない。詰まりを戻さないよう、`complete` は
                         // 網の外（上）に置いたまま通知だけを包む
-                        let _ = crate::panics::catching(&format!("notify id={id}"), || {
-                            on_done(id, camera)
-                        });
+                        if notify {
+                            let _ = crate::panics::catching(&format!("notify id={id}"), || {
+                                on_done(id, camera)
+                            });
+                        }
                     }
                 })
             })
@@ -6245,6 +6378,73 @@ mod tests {
     }
 
     /// 画面から去った写真は優先の列から自動の列の末尾へ降りる。優先の列に居ない写真・処理中の写真には触らない
+    /// OS が「作っている途中」と答えた写真は、待ってから優先の列へ戻る。待つ間は列に居ない（pictkura-dev #59）
+    #[test]
+    fn a_cloud_photo_the_os_is_still_making_comes_back_after_a_wait() {
+        let queue = ThumbQueue::new();
+        queue.prioritize(&[1]);
+        assert_eq!(queue.pop_job(), Some((1, Job::Visible)));
+        queue.complete(1);
+        let asked = std::time::Instant::now();
+        assert_eq!(queue.retry_later(1), Some(1));
+        assert!(!queue.is_active(1), "待つ間は列に居ない");
+        // 誰も起こさなくても、時刻が来たら働き手が自分で起きて取る
+        assert_eq!(queue.pop_job(), Some((1, Job::Visible)));
+        let waited = asked.elapsed();
+        assert!(
+            waited >= std::time::Duration::from_millis(CLOUD_RETRY_DELAYS_MS[0]),
+            "待たずに戻った: {waited:?}"
+        );
+        queue.complete(1);
+        // 回数は数え続ける
+        assert_eq!(queue.retry_later(1), Some(2));
+    }
+
+    /// 頼み直しは回数で尽きる。尽きたら `None`（失敗として数える）で、列にも戻らない
+    #[test]
+    fn retries_for_a_cloud_photo_run_out() {
+        let queue = ThumbQueue::new();
+        for n in 1..=CLOUD_RETRY_DELAYS_MS.len() as u32 {
+            assert_eq!(queue.retry_later(7), Some(n));
+        }
+        assert_eq!(queue.retry_later(7), None);
+        // 尽きたら待ちの列からも消える。ほかの写真はすぐ取れる
+        queue.prioritize(&[8]);
+        assert_eq!(queue.pop_job(), Some((8, Job::Visible)));
+        // 数え直しは1から（次に見えたときの分）
+        assert_eq!(queue.retry_later(7), Some(1));
+    }
+
+    /// 画面から去った写真は頼み直さない。また見えたら一覧が頼み、回数も1から
+    #[test]
+    fn a_cloud_photo_that_left_the_screen_is_not_retried() {
+        let queue = ThumbQueue::new();
+        assert_eq!(queue.retry_later(3), Some(1));
+        assert_eq!(queue.retry_later(3), Some(2));
+        queue.demote(&[3]);
+        queue.prioritize(&[4]);
+        assert_eq!(queue.pop_job(), Some((4, Job::Visible)));
+        queue.complete(4);
+        // 待ちの列が空なら、働き手は時刻待ちをせずに眠る——ここでは止めるために閉じる
+        let q = queue.clone();
+        let popped = std::thread::spawn(move || q.pop_job());
+        std::thread::sleep(std::time::Duration::from_millis(
+            CLOUD_RETRY_DELAYS_MS[1] + 300,
+        ));
+        queue.shutdown();
+        assert_eq!(popped.join().unwrap(), None, "去った写真が戻ってきた");
+        assert_eq!(queue.retry_later(3), Some(1));
+    }
+
+    /// 絵が届いたら回数を忘れる
+    #[test]
+    fn a_cloud_photo_that_arrived_forgets_its_retries() {
+        let queue = ThumbQueue::new();
+        assert_eq!(queue.retry_later(5), Some(1));
+        queue.forget_retry(5);
+        assert_eq!(queue.retry_later(5), Some(1));
+    }
+
     #[test]
     fn demote_moves_passed_tiles_out_of_the_priority_lane() {
         let queue = ThumbQueue::new();

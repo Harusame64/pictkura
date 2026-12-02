@@ -47,6 +47,35 @@ pub fn thumbnail(path: &Path, max_edge: u32) -> Option<image::DynamicImage> {
     }
 }
 
+/// クラウドにしか実体の無いファイルについて、OSが答えたこと（[`cloud_thumbnail`]）
+#[derive(Debug)]
+pub enum CloudThumb {
+    /// 絵が届いた
+    Ready(image::DynamicImage),
+    /// OSが作っている途中（Windows の `WTS_E_EXTRACTIONPENDING`）。少し後で聞き直せば届くことが多い
+    Pending,
+    /// 絵は無い（このOSに道が無い・Shell が断った）
+    Unavailable,
+}
+
+/// クラウドにしか実体の無いファイルのサムネイルを、**ファイルを落とさずに**OSから借りる。
+///
+/// Windows は OneDrive がエクスプローラーに渡すのと同じ絵を返す。最初に聞いたときはほぼ必ず
+/// [`CloudThumb::Pending`] で、1秒ほど後に聞き直すと届く。どの回でもファイルは落ちてこなかった
+/// （pictkura-dev #59 の spike、`dev/spike59-shell-thumb/`）。ほかの OS は道が無いので
+/// [`CloudThumb::Unavailable`]
+pub fn cloud_thumbnail(path: &Path, max_edge: u32) -> CloudThumb {
+    #[cfg(windows)]
+    {
+        windows_shell::cloud_thumbnail(path, max_edge)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (path, max_edge);
+        CloudThumb::Unavailable
+    }
+}
+
 /// macOSの AVFoundation から動画の1コマを借りる。
 ///
 /// **QuickLookではなくこちらを選んだ理由**（2026-08-26に両方を実測して決めた）:
@@ -299,6 +328,39 @@ mod windows_shell {
             Some(rest) => format!(r"\\{rest}"),
             None => text.strip_prefix(VERBATIM).unwrap_or(&text).to_string(),
         })
+    }
+
+    /// Shell の「まだ作っている」（`WTS_E_EXTRACTIONPENDING`）
+    const EXTRACTION_PENDING: windows::core::HRESULT =
+        windows::core::HRESULT(0x8004_B205_u32 as i32);
+
+    pub fn cloud_thumbnail(path: &Path, max_edge: u32) -> super::CloudThumb {
+        use super::CloudThumb;
+        COM_READY.with(|_| ());
+        let Some(text) = shell_path(path) else {
+            return CloudThumb::Unavailable;
+        };
+        let Ok(edge) = i32::try_from(max_edge.clamp(1, 4096)) else {
+            return CloudThumb::Unavailable;
+        };
+        unsafe {
+            let factory: windows::core::Result<IShellItemImageFactory> =
+                SHCreateItemFromParsingName(&HSTRING::from(text.as_str()), None);
+            let Ok(factory) = factory else {
+                return CloudThumb::Unavailable;
+            };
+            // THUMBNAILONLY はキャッシュに在ればそれを返し、無ければ作り始めて「作っている途中」と答える。
+            // 汎用のアイコンでは代用させない
+            match factory.GetImage(SIZE { cx: edge, cy: edge }, SIIGBF_THUMBNAILONLY) {
+                Ok(bitmap) => {
+                    let image = bitmap_to_image(bitmap);
+                    let _ = DeleteObject(HGDIOBJ(bitmap.0));
+                    image.map_or(CloudThumb::Unavailable, CloudThumb::Ready)
+                }
+                Err(err) if err.code() == EXTRACTION_PENDING => CloudThumb::Pending,
+                Err(_) => CloudThumb::Unavailable,
+            }
+        }
     }
 
     pub fn thumbnail(path: &Path, max_edge: u32) -> Option<image::DynamicImage> {
