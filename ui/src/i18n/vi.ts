@@ -119,7 +119,8 @@ export const vi: Dict = {
   browse: "Duyệt…",
   addFolderPlaceholder: folderExample("Ví dụ: ", "ten-ban"),
   pickLibraryFolder: "Chọn thư mục để thêm vào thư viện",
-  showMore: (n: number) => `${num(n)} thiết bị khác`,
+  /** 見出し「Máy ảnh & thẻ nhớ」の横に1行で収める。`N thiết bị khác` は2台以上で 0.6px 足りなかった（win の実機、#385） */
+  showMore: (n: number) => `${num(n)} khác`,
   collapse: "Thu gọn",
   photosCount: (n: number) => `${num(n)} ảnh`,
   memoriesTitle: (years: number) => `Ngày này ${num(years)} năm trước`,
