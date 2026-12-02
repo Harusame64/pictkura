@@ -4,10 +4,12 @@
  * **ベトナムの標準語（vi-VN）で書く。** 語は発明せず、既にベトナムで使われているものへ合わせる
  * （独・西・仏・葡・韓と同じ方針）:
  *
- * - **声調記号は新しい置き方**（`xóa`・`hòa`。Apple と Microsoft の vi と同じ。古い `xoá` にしない）。
+ * - **声調記号は Apple と Microsoft の vi と同じ置き方**（`xóa`・`hòa`・`hủy`・`tùy`。正書法の呼び名では
+ *   旧式＝kiểu cũ。新式の `xoá`・`hoà` にしない）。
  *   字は合成済みの1字（NFC）で書く——分解した形だと、検索や比べる処理で同じ語にならない
  * - **文体は Windows・macOS の vi と同じ、主語を省いた丁寧な命令形**。頼む文は `Hãy …`、
- *   確認の問いは `… không?`。釦とメニューの項目は動詞の短い形（`Xóa`・`Hủy`・`Lưu`）
+ *   確認の問いは `Bạn có muốn … không?`。釦とメニューの項目は動詞の短い形（`Xóa`・`Hủy`・`Lưu`）。
+ *   **マウスは `bấm`、キーは `nhấn`**（Microsoft の vi の書き分け）
  * - **⚑ は `gắn cờ`**（旗を付ける。Lightroom の Flag の通り名）。**⚑ に `chọn` を使わない**——
  *   複数選択が `chọn` / `bỏ chọn` なので、西語の `indicador`・韓国語の `플래그` と同じ理由で分ける。
  *   ✕ は **`định bỏ`**（捨てるつもり＝ボツの候補）。`loại` は種類の絞り込み（`Loại`）と同じ語になるので、
@@ -24,7 +26,7 @@
  * - **送り出しは `thư mục gửi đi`、書き出しは `xuất`**——ja が「送り出し」と「書き出し」を分けるのと同じく割る
  * - **取り込みは `nhập`**（Apple の Photos の Import と同じ）
  * - **ゴミ箱は `Thùng rác`**——Windows も macOS も同じ語なので、OSで割れない
- * - **金額は言わない**（`trả phí`）。ストアの値段は国と時期で動くので、ja の「数百円」をドンに直さない
+ * - **金額は言わない**（`trả phí (giá thấp)`）。ストアの値段は国と時期で動くので、ja の「数百円」をドンに直さない
  * - **確認画面の取消は `Hủy`**（AppKit の Cancel。違うと macOS で Esc が効かない）
  *
  * **単複は無い**（ja・zh・ko と同じ）。`one()` を使わない。数は類別詞の前に置く
@@ -39,7 +41,7 @@ export const vi: Dict = {
   viewThumbnails: "Hình thu nhỏ",
   viewCalendar: "Lịch",
   searchPlaceholder: "Tìm kiếm (tên tệp, thư mục, máy ảnh, 2019-08, year:2019)",
-  searchClear: "Xóa nội dung tìm kiếm (Esc)",
+  searchClear: "Xóa tìm kiếm (Esc)",
   commandPalette: "Bảng lệnh",
   importFromUsb: "Nhập từ USB",
   rescan: "Quét lại",
@@ -52,7 +54,7 @@ export const vi: Dict = {
   navPicked: "⚑ Đã gắn cờ",
   navOutgoing: "Thư mục gửi đi",
   outgoingGuide:
-    "Hãy chọn thư mục gửi đi này làm thư mục sao lưu (đồng bộ) trong ứng dụng của dịch vụ ảnh. Từ đó, mỗi lần nhập, ảnh được xếp vào đây và dịch vụ sẽ tự lấy. Nếu dùng Google Photos: hãy thêm thư mục này vào mục “Sao lưu thư mục” của Google Photos.",
+    "Hãy chọn thư mục gửi đi này làm thư mục sao lưu (đồng bộ) trong ứng dụng của dịch vụ ảnh. Kể từ đó, mỗi lần nhập, ảnh được xếp vào đây và dịch vụ sẽ tự lấy. Nếu dùng Google Photos: hãy thêm thư mục này vào mục “Sao lưu thư mục” của Google Photos.",
   navKinds: "Loại",
   kindAll: "Tất cả",
   kindPhoto: "Ảnh",
@@ -71,7 +73,7 @@ export const vi: Dict = {
         ["Shift + bấm", "Chọn từ ô bấm lần trước đến ô này"],
         ["Ctrl + bấm", "Chọn hoặc bỏ chọn một ảnh (trên macOS là ⌘ + bấm)"],
         ["Bấm tiêu đề ngày", "Chọn cả ngày đó (bấm lần nữa để bỏ chọn)"],
-        ["Esc", "Thôi chọn"],
+        ["Esc", "Bỏ chọn"],
       ],
     },
     {
@@ -140,7 +142,7 @@ export const vi: Dict = {
   rejectGateRestore: "Giữ lại",
   rejectGateBack: "Quay lại",
   rejectGateDiscard: "Đóng mà không xóa",
-  rejectGateConfirm: (n: number) => `Chuyển ${num(n)} ảnh vào Thùng rác`,
+  rejectGateConfirm: (n: number) => `Bỏ ${num(n)} ảnh vào Thùng rác`,
   rejectGateTrashing: (done: number, total: number) =>
     `Đang chuyển… (${num(done)} / ${num(total)})`,
   updateFound: (v: string) => `Đã có phiên bản mới ${v}`,
@@ -148,7 +150,7 @@ export const vi: Dict = {
   updateLater: "Để sau",
   updateCheckNow: "Kiểm tra cập nhật",
   updateChecking: "Đang kiểm tra…",
-  updateUpToDate: "Bạn đang dùng bản mới nhất",
+  updateUpToDate: "Đã là phiên bản mới nhất",
   updateFailed: "Không kiểm tra được",
   updateOnStart: "Kiểm tra phiên bản mới khi khởi động",
   updateOnStartNote:
@@ -196,11 +198,11 @@ export const vi: Dict = {
   videoFailed: "Không phát được video này",
   videoOpenExternal: "Mở bằng ứng dụng mặc định",
   videoCodecNote:
-    "Video từ iPhone và các máy tương tự được ghi bằng HEVC (H.265). Để phát cần bộ giải mã của hệ điều hành; trên Windows, đó là một tiện ích mở rộng trả phí (giá rẻ) trên Microsoft Store.",
+    "Video từ iPhone và các máy tương tự được ghi bằng HEVC (H.265). Để phát cần bộ giải mã của hệ điều hành; trên Windows, đó là một tiện ích mở rộng trả phí (giá thấp) trên Microsoft Store.",
   videoCodecNoteMac:
-    "macOS phát được HEVC sẵn, nên có lẽ đây là kiểu ghi hình mà máy không hỗ trợ.",
+    "macOS phát được HEVC sẵn, nên có lẽ đây là định dạng ghi hình mà máy không hỗ trợ.",
   videoCodecNoteOther:
-    "Có thể hệ thống này chưa cài bộ giải mã cho kiểu ghi hình này.",
+    "Có thể hệ thống này chưa cài bộ giải mã cho định dạng ghi hình này.",
   videoCodecHelp: "Xem Tiện ích mở rộng video HEVC (trả phí)",
   loading: "Đang tải…",
   exifTitle: "Thông tin chụp",
@@ -246,12 +248,12 @@ export const vi: Dict = {
   rootRemoveFromLibrary: "Gỡ khỏi thư viện",
   rootRemoveKeepsFiles: "Chỉ gỡ khỏi danh sách thư viện. Tệp ảnh không bị xóa",
   rootRemoveConfirm: (name: string) =>
-    `Gỡ “${name}” khỏi thư viện?\nTệp ảnh không bị xóa, nhưng các dấu ★ và ⚑ đã gắn cho ảnh trong đó sẽ mất.`,
+    `Bạn có muốn gỡ “${name}” khỏi thư viện không?\nTệp ảnh không bị xóa, nhưng các dấu ★ và ⚑ đã gắn cho ảnh trong đó sẽ mất.`,
   rootTempConfirm: (path: string) =>
-    `“${path}” nằm trong một thư mục tạm.\nHệ điều hành hoặc ứng dụng khác có thể xóa tệp trong đó mà bạn không biết. Vẫn thêm vào thư viện?`,
+    `“${path}” nằm trong một thư mục tạm.\nHệ điều hành hoặc ứng dụng khác có thể xóa tệp trong đó mà bạn không biết. Bạn vẫn muốn thêm vào thư viện chứ?`,
   rootTempConfirmOk: "Vẫn thêm",
   destTempConfirm: (path: string) =>
-    `“${path}” nằm trong một thư mục tạm.\nẢnh nhập vào đây có thể bị hệ điều hành hoặc ứng dụng khác xóa mà bạn không biết. Sau khi xóa thẻ, những ảnh đó sẽ không còn ở đâu nữa. Vẫn dùng làm nơi sao chép đến?`,
+    `“${path}” nằm trong một thư mục tạm.\nẢnh nhập vào đây có thể bị hệ điều hành hoặc ứng dụng khác xóa mà bạn không biết. Sau khi xóa thẻ, những ảnh đó sẽ không còn ở đâu nữa. Bạn vẫn muốn dùng làm nơi sao chép đến chứ?`,
   destTempConfirmOk: "Dùng làm nơi sao chép đến",
   destTempWarning:
     "⚠︎ Nơi sao chép đến nằm trong một thư mục tạm. Ảnh đã nhập có thể biến mất mà bạn không biết.",
@@ -284,9 +286,9 @@ export const vi: Dict = {
   emptyTitle: "Chưa có ảnh nào",
   emptyTitleFailed: "Không hiển thị được danh sách",
   emptyTitleChecking: "Đang kiểm tra",
-  emptyTitleStartupFailed: "Việc nhập chưa chạy hết",
+  emptyTitleStartupFailed: "Đồng bộ khi khởi động không hoàn tất",
   emptyStartupFailed:
-    "Việc đồng bộ khi khởi động chưa chạy hết. Dù có ảnh, chúng có thể chưa vào danh sách. Hãy bấm “Quét lại”. Nếu vẫn không được, hãy mở lại ứng dụng.",
+    "Việc đồng bộ khi khởi động không hoàn tất. Dù có ảnh, chúng có thể chưa vào danh sách. Hãy bấm “Quét lại”. Nếu vẫn không được, hãy mở lại ứng dụng.",
   emptyTitleMissing: "Có vị trí không tìm thấy",
   emptyTitleUnreadable: "Có vị trí không mở được",
   emptyNoRoots:
@@ -306,15 +308,15 @@ export const vi: Dict = {
   emptyRootIsPackage:
     "Một thư mục thư viện chính là thư viện của ứng dụng Ảnh. pictkura không đọc bên trong thư viện đó, nên sẽ không có gì hiện ra từ đây. Hãy chọn lại một thư mục có ảnh, hoặc nhập từ thẻ.",
   emptyPhotoLibrary:
-    "Ngoài thư viện của ứng dụng Ảnh, không tìm thấy gì dùng được. Mặc định, pictkura không đọc bên trong ứng dụng Ảnh (phần lớn ảnh gốc nằm trên iCloud, không có trên máy). Hãy nhập từ thẻ, hoặc chọn một thư mục có ảnh.",
+    "Ngoài thư viện của ứng dụng Ảnh, không tìm thấy gì pictkura đọc được. Mặc định, pictkura không đọc bên trong ứng dụng Ảnh (phần lớn ảnh gốc nằm trên iCloud, không có trên máy). Hãy nhập từ thẻ, hoặc chọn một thư mục có ảnh.",
   emptyManagedLibrary:
-    "Ngoài thư viện của các ứng dụng quản lý ảnh (Ảnh, iPhoto, Aperture…), không tìm thấy gì dùng được. pictkura không đọc bên trong các thư viện đó (vì dù có lập chỉ mục, những thay đổi về sau cũng không đến được và dữ liệu sẽ cũ đi). Hãy nhập từ thẻ, hoặc chọn một thư mục có ảnh.",
+    "Ngoài thư viện của các ứng dụng quản lý ảnh (Ảnh, iPhoto, Aperture…), không tìm thấy gì pictkura đọc được. pictkura không đọc bên trong các thư viện đó (vì dù có lập chỉ mục, những thay đổi về sau cũng không được cập nhật và chỉ mục sẽ bị cũ). Hãy nhập từ thẻ, hoặc chọn một thư mục có ảnh.",
   emptyRootIsManagedLibrary:
     "Một thư mục thư viện chính là thư viện của một ứng dụng quản lý ảnh (Ảnh, iPhoto, Aperture…). pictkura không đọc bên trong thư viện đó, nên sẽ không có gì hiện ra từ đây. Hãy chọn lại một thư mục có ảnh, hoặc nhập từ thẻ.",
   emptyAllExcluded: (names: string) =>
     `Mọi thứ tìm thấy đều bị bỏ qua theo cài đặt loại trừ (ví dụ: ${names}). Có thể thay đổi trong tệp pictkura.toml ở thư mục cài đặt.`,
   emptyNothingHere:
-    "Chưa tìm thấy hình ảnh nào dùng được. Hãy nhập từ thẻ, hoặc chọn một thư mục có ảnh.",
+    "Chưa tìm thấy hình ảnh nào pictkura đọc được. Hãy nhập từ thẻ, hoặc chọn một thư mục có ảnh.",
   calendarChecking: "Đang kiểm tra…",
   emptyTitleStalled: "Có vị trí không phản hồi",
   emptyStalled: (names: string) =>
@@ -349,7 +351,7 @@ export const vi: Dict = {
     `Quá nhiều nên chỉ hiển thị ${num(n)} ảnh đầu tiên. Muốn nhập hết, hãy dùng “Cả thư mục”`,
   wizardScanIncomplete: "⚠︎ Có thư mục không đọc được (có thể bị sót ảnh)",
   decoderHeifNotice: (n: number) =>
-    `⚠︎ Không tạo được hình thu nhỏ cho ${num(n)} ảnh HEIC/HEIF trên máy này (mở ra cũng không hiển thị được). Ngoài “Tiện ích mở rộng hình ảnh HEIF” miễn phí, cần thêm “Tiện ích mở rộng video HEVC” trả phí (giá rẻ) để giải mã điểm ảnh`,
+    `⚠︎ Không tạo được hình thu nhỏ cho ${num(n)} ảnh HEIC/HEIF trên máy này (mở ra cũng không hiển thị được). Ngoài “Tiện ích mở rộng hình ảnh HEIF” miễn phí, cần thêm “Tiện ích mở rộng video HEVC” trả phí (giá thấp) để giải mã điểm ảnh`,
   decoderHeifNoticeMac: (n: number) =>
     `⚠︎ Không tạo được hình thu nhỏ cho ${num(n)} ảnh HEIC/HEIF trên máy này (mở ra cũng không hiển thị được)`,
   decoderHeifNoticeOther: (n: number) =>
@@ -386,7 +388,7 @@ export const vi: Dict = {
   printFitStretch: "Kéo giãn đầy giấy (bỏ qua tỉ lệ)",
   printFitStretchHint: "Không có lề và không bị cắt, nhưng ảnh bị kéo giãn theo chiều dọc hoặc ngang.",
   printBorderless: "Để in không lề, hãy chọn khổ giấy không lề trong hộp thoại in tiếp theo.",
-  printGo: "Đến hộp thoại in",
+  printGo: "Tiếp tục in…",
   printPreparing: "Đang chuẩn bị in…",
   printSheetTitle: (n: number) => `In ${num(n)} ảnh`,
   printPerPage: "Số ảnh mỗi trang",
@@ -394,7 +396,7 @@ export const vi: Dict = {
   printTooMany: (max: number) =>
     `Với số ảnh mỗi trang này, mỗi lần chỉ in được tối đa ${num(max)} ảnh. Hãy tăng số ảnh mỗi trang, hoặc chọn ít ảnh hơn.`,
   printPreparingN: (done: number, total: number) => `Đang chuẩn bị in… ${num(done)}/${num(total)}`,
-  printSkipped: (n: number) => `Đã bỏ ra ${num(n)} mục không in được (video…).`,
+  printSkipped: (n: number) => `Đã bỏ qua ${num(n)} mục không in được (video…).`,
   errPrint: "Không chuẩn bị được hình để in.",
   errShellMenu: "Không mở được menu của File Explorer.",
   menuDelete: "Xóa (chuyển vào Thùng rác)",
@@ -406,7 +408,7 @@ export const vi: Dict = {
   fileInfoTaken: "Ngày giờ chụp",
   fileInfoTakenUnknown: "Không rõ",
   fileInfoModified: "Ngày giờ sửa đổi",
-  fileInfoDimensions: "Số điểm ảnh",
+  fileInfoDimensions: "Kích thước ảnh",
   fileInfoDuration: "Thời lượng",
   fileInfoType: "Định dạng",
   selectionTotal: (size: string) => `Tổng cộng ${size}`,
@@ -415,7 +417,9 @@ export const vi: Dict = {
   pickEditor: "Chọn ứng dụng để chỉnh sửa",
   appFilter: "Ứng dụng",
   deleteConfirm: (n: number) =>
-    n === 1 ? "Chuyển ảnh này vào Thùng rác?" : `Chuyển ${num(n)} ảnh vào Thùng rác?`,
+    n === 1
+      ? "Bạn có muốn chuyển ảnh này vào Thùng rác không?"
+      : `Bạn có muốn chuyển ${num(n)} ảnh vào Thùng rác không?`,
   deleted: (n: number) => `Đã chuyển ${num(n)} ảnh vào Thùng rác`,
   deletedSomeLeft: (n: number, left: number) =>
     `Đã chuyển ${num(n)} ảnh vào Thùng rác (${num(left)} ảnh không tìm thấy nên được để nguyên)`,
@@ -436,8 +440,8 @@ export const vi: Dict = {
   pickMoveFolder: "Chọn thư mục để di chuyển đến",
   moveConfirm: (n: number) =>
     n === 1
-      ? "Di chuyển ảnh này vào thư mục bạn sẽ chọn tiếp theo?\nẢnh sẽ không còn ở vị trí cũ và cũng bị gỡ khỏi thư viện.\nCác dấu ★ và ⚑ không được giữ lại."
-      : `Di chuyển ${num(n)} ảnh vào thư mục bạn sẽ chọn tiếp theo?\nẢnh sẽ không còn ở vị trí cũ và cũng bị gỡ khỏi thư viện.\nCác dấu ★ và ⚑ không được giữ lại.`,
+      ? "Bạn có muốn di chuyển ảnh này vào thư mục sẽ chọn tiếp theo không?\nẢnh sẽ không còn ở vị trí cũ và cũng bị gỡ khỏi thư viện.\nCác dấu ★ và ⚑ không được giữ lại."
+      : `Bạn có muốn di chuyển ${num(n)} ảnh vào thư mục sẽ chọn tiếp theo không?\nẢnh sẽ không còn ở vị trí cũ và cũng bị gỡ khỏi thư viện.\nCác dấu ★ và ⚑ không được giữ lại.`,
   confirmCancel: "Hủy",
   deleteConfirmOk: "Chuyển vào Thùng rác",
   moveConfirmOk: "Chọn nơi chuyển đến",
@@ -460,7 +464,7 @@ export const vi: Dict = {
     if (moved > 0 || skipped + failed + leftBehind + missing === 0) parts.push(`Đã di chuyển ${num(moved)} ảnh`);
     if (skipped > 0) parts.push(`${num(skipped)} ảnh đã có sẵn ở nơi đến nên được giữ ở vị trí cũ`);
     if (failed > 0) parts.push(`${num(failed)} ảnh không di chuyển được và vẫn ở vị trí cũ`);
-    if (leftBehind > 0) parts.push(`${num(leftBehind)} ảnh đã chép sang nơi đến nhưng không xóa được bản gốc`);
+    if (leftBehind > 0) parts.push(`${num(leftBehind)} ảnh đã sao chép sang nơi đến nhưng không xóa được bản gốc`);
     if (missing > 0) parts.push(`${num(missing)} ảnh không còn trong thư viện nên không di chuyển`);
     return parts.join(". ") + ".";
   },
@@ -490,7 +494,7 @@ export const vi: Dict = {
   stackRawChipTitle: (files: number) => `Đã gộp RAW và JPEG thành một ảnh (${num(files)} tệp)`,
   settingsStackBurstsToggle: "Gộp ảnh chụp liên tiếp thành một ảnh",
   settingsStackBurstsNote:
-    "Các ảnh chụp liên tiếp bằng cùng một máy ảnh được gộp thành một ảnh trong danh sách. Chỉ áp dụng cho ảnh có thời điểm chụp được ghi chi tiết hơn đến từng giây (có máy ảnh không ghi). Trong danh sách, ★ và ⚑ từ menu chuột phải chỉ gắn cho ảnh bìa; xóa và chọn áp dụng cho cả loạt. Khi xem ảnh lớn, ảnh chụp liên tiếp không bị gộp mà được xem lần lượt từng ảnh.",
+    "Các ảnh chụp liên tiếp bằng cùng một máy ảnh được gộp thành một ảnh trong danh sách. Chỉ áp dụng cho ảnh có thời điểm chụp được ghi chính xác đến phần lẻ của giây (có máy ảnh không ghi). Trong danh sách, ★ và ⚑ từ menu chuột phải chỉ gắn cho ảnh bìa; xóa và chọn áp dụng cho cả loạt. Khi xem ảnh lớn, ảnh chụp liên tiếp không bị gộp mà được xem lần lượt từng ảnh.",
   settingsBurstGap: "Khoảng cách tối đa giữa các ảnh liên tiếp",
   settingsOutgoing: "Gửi đi",
   settingsGoogleToggle: "Đặt ảnh đã nhập vào cả thư mục gửi đi",
@@ -502,7 +506,7 @@ export const vi: Dict = {
   settingsGoogleCopied: "Đã sao chép",
   settingsGoogleCopyFailed: "Không sao chép được. Hãy chọn đường dẫn rồi tự sao chép.",
   settingsGoogleFolderNote:
-    "Thư mục được đặt trên cùng ổ đĩa với nơi nhập đến. Hãy chọn một nơi nằm ngoài các thư mục mà dịch vụ sao lưu khác (NAS, Amazon Photos…) đang theo dõi.",
+    "Thư mục được đặt trên cùng ổ đĩa với nơi sao chép đến. Hãy chọn một nơi nằm ngoài các thư mục mà dịch vụ sao lưu khác (NAS, Amazon Photos…) đang theo dõi.",
   settingsGoogleFoldersNote:
     "Các thư mục gửi đi mà pictkura đã đặt ảnh vào (mỗi ổ đĩa một thư mục). Nếu dùng Google Photos: hãy thêm mọi thư mục bạn dùng vào “Sao lưu thư mục”.",
   settingsGoogleVideo: "Đặt cả video",
@@ -566,7 +570,7 @@ export const vi: Dict = {
   settingsViewer: "Khi xem ảnh lớn",
   settingsAutoAdvanceToggle: "Chuyển sang ảnh sau khi đánh giá bằng P / U",
   settingsAutoAdvanceNote:
-    "Khi xem toàn màn hình, bấm P để gắn cờ ⚑ (khác với ★ yêu thích) và U để bỏ. Nếu bật, ảnh sau sẽ hiện ngay (mỗi ảnh chỉ cần một thao tác để chọn lọc). Nếu tắt, bạn vẫn ở lại ảnh đó.",
+    "Khi xem toàn màn hình, nhấn P để gắn cờ ⚑ (khác với ★ yêu thích) và U để bỏ. Nếu bật, ảnh sau sẽ hiện ngay (mỗi ảnh chỉ cần một thao tác để sàng lọc). Nếu tắt, bạn vẫn ở lại ảnh đó.",
   settingsPairView: "Hiển thị gì với cặp RAW+JPEG",
   pairViewJpeg: "Chỉ JPEG",
   pairViewRaw: "Chỉ RAW",
@@ -583,7 +587,7 @@ export const vi: Dict = {
     "Hiệu ứng khi chuyển sang ảnh sau lúc xem ảnh lớn (phím mũi tên, nút chuyển, dải ảnh bên dưới, tự chuyển sau khi đánh giá) và khi trình chiếu chuyển ảnh. “Trượt” chạy theo hướng bạn bấm. Nếu hệ điều hành được đặt giảm chuyển động, ảnh sẽ không chuyển động dù bạn chọn gì.",
   settingsAutoplay: "Khi cắm USB hoặc thẻ SD",
   settingsAutoplayNote:
-    "Với pictkura bản cài đặt và bản Microsoft Store, khi cắm vào sẽ có lựa chọn “pictkura で写真を取り込む” (nhập ảnh bằng pictkura; tên mục hiển thị bằng tiếng Nhật) (bản di động không có). Ứng dụng không khởi động cho đến khi bạn chọn. Khi đã chọn một lần, Windows sẽ ghi nhớ đó là thao tác mặc định cho loại thiết bị ấy (thẻ nhớ và ổ USB được đặt riêng), và từ lần sau mỗi khi cắm cùng loại, màn hình nhập sẽ mở ra. Có thể đổi thao tác mặc định trong cài đặt “Tự động phát” của Windows.",
+    "Với pictkura bản cài đặt và bản Microsoft Store, khi cắm vào sẽ có lựa chọn “pictkura で写真を取り込む” (nhập ảnh bằng pictkura; tên mục hiển thị bằng tiếng Nhật, riêng bản MSI tiếng Anh hiển thị là “Import photos with pictkura”). Bản di động không có lựa chọn này. Ứng dụng không khởi động cho đến khi bạn chọn. Khi đã chọn một lần, Windows sẽ ghi nhớ đó là thao tác mặc định cho loại thiết bị ấy (thẻ nhớ và ổ USB được đặt riêng), và từ lần sau mỗi khi cắm cùng loại, màn hình nhập sẽ mở ra. Có thể đổi thao tác mặc định trong cài đặt “Tự động phát” của Windows.",
   settingsAutoplayOpenWindows: "Mở cài đặt Tự động phát của Windows",
   settingsGraphics: "Đồ họa",
   settingsHardwareAccelerationToggle: "Dùng tăng tốc đồ họa",
@@ -614,7 +618,7 @@ export const vi: Dict = {
     "Dùng khi hình thu nhỏ hiển thị bị lỗi, hoặc hướng của ảnh không được cập nhật đúng. Xóa toàn bộ hình thu nhỏ hiện có rồi tạo lại (tệp ảnh gốc không bị xóa).",
   settingsRebuildThumbsButton: "Tạo lại…",
   rebuildThumbsConfirm:
-    "Xóa toàn bộ hình thu nhỏ hiện có rồi tạo lại? Tệp ảnh gốc không bị xóa. Hình thu nhỏ sẽ được tạo lần lượt từ những ảnh bạn xem.",
+    "Bạn có muốn xóa toàn bộ hình thu nhỏ hiện có rồi tạo lại không? Tệp ảnh gốc không bị xóa. Hình thu nhỏ sẽ được tạo lần lượt từ những ảnh bạn xem.",
   rebuildThumbsOk: "Tạo lại",
   dayUnread: "Ảnh đang đọc",
   calendarUnread: (n: number) =>
@@ -659,23 +663,23 @@ export const vi: Dict = {
   calendarEmpty: "Không có ảnh",
   filterEmptyTitle: (conds: string) => `Không có ảnh nào khớp với bộ lọc này: ${conds}`,
   filterEmptyMessage: "Bỏ từ tìm kiếm hoặc bộ lọc đang chọn ở danh sách bên trái để thấy các ảnh khác.",
-  filterEmptyStillIndexing: "Việc nhập và lập chỉ mục vẫn đang chạy, nên có thể sẽ có thêm ảnh hiện ra sau.",
+  filterEmptyStillIndexing: "Việc nhập hoặc lập chỉ mục vẫn đang chạy, nên có thể sẽ có thêm ảnh hiện ra sau.",
   filterCondQuery: (q: string) => `từ tìm kiếm “${q}”`,
   filterCondCamera: (name: string) => `chụp bằng ${name}`,
-  filterEmptyClearSearch: "Xóa nội dung tìm kiếm",
+  filterEmptyClearSearch: "Xóa tìm kiếm",
   errGoogleOverlapsRoot: "Không thể chọn thư mục thư viện, thư mục nằm bên trong nó, hoặc thư mục chứa nó.",
   errGoogleInsideSync: "Không thể chọn nơi nằm trong thư mục đồng bộ (OneDrive, Google Drive, Dropbox, iCloud Drive…).",
   errGoogleNoHardLinks: "Không thể đặt trên ổ đĩa này (exFAT, FAT… không tạo được liên kết cứng).",
-  errGoogleWholeVolume: "Nơi nhập đến là cả một ổ đĩa, nên không còn chỗ để đặt thư mục gửi đi. Hãy đổi nơi nhập đến.",
+  errGoogleWholeVolume: "Nơi sao chép đến là cả một ổ đĩa, nên không còn chỗ để đặt thư mục gửi đi. Hãy đổi nơi sao chép đến.",
   errGoogleNoName: "Không thể chọn chính ổ đĩa. Hãy chọn một thư mục bên trong.",
   errGoogleLinkInTheWay: "Thư mục gửi đi đang là một liên kết tượng trưng. Hãy chọn nơi khác.",
   errGoogleIo: "Không đọc hoặc ghi được thư mục gửi đi.",
-  errGoogleOtherDrive: "Hãy chọn một thư mục trên cùng ổ đĩa với nơi nhập đến.",
+  errGoogleOtherDrive: "Hãy chọn một thư mục trên cùng ổ đĩa với nơi sao chép đến.",
   errNotFound: "Không tìm thấy bản ghi của ảnh đó.",
   errAppGone: "Ứng dụng đó không còn nằm trong danh sách mở ảnh này. Hãy thử lại.",
   errOpenWith: "Không mở được bằng ứng dụng này.",
   errRotateNoOrientation: "Ảnh này không có thông tin về hướng, nên không xoay được.",
-  errRotateXmp: "Thông tin hướng mà phần mềm chỉnh ảnh dùng (XMP) không khớp, nên không xoay được.",
+  errRotateXmp: "Xoay ảnh sẽ mâu thuẫn với thông tin hướng mà phần mềm chỉnh ảnh dùng (XMP), nên không xoay được.",
   errRotateCloudOnly: "Ảnh chỉ có trên đám mây, nên không xoay được. Hãy tải về rồi thử lại.",
   errRotateCameraCard: "Ảnh trên thẻ của máy ảnh được giữ nguyên vì là nguồn để nhập, nên không xoay được. Hãy nhập rồi xoay.",
   errRotateNotReady: "Đang đọc thông tin ảnh. Hãy đợi một chút rồi thử lại.",
