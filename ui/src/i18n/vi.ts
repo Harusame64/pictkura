@@ -21,8 +21,8 @@
  *   `Lưu`・`Sao chép`・`Toàn màn hình`・`Mở bằng`・`Tài liệu`・macOS の
  *   `Cài đặt hệ thống → Quyền riêng tư & Bảo mật`。Windows の vi: `Tự động phát`（自動再生）・
  *   `Hiển thị thêm tùy chọn`（Windows 11 のエクスプローラー）・`File Explorer`（vi でも英語名のまま）・
- *   `hình thu nhỏ`（サムネイル）・Microsoft Store の `Tiện ích mở rộng hình ảnh HEIF` /
- *   `Tiện ích mở rộng video HEVC`
+ *   `hình thu nhỏ`（サムネイル）・Microsoft Store の `Phần mở rộng hình ảnh HEIF` /
+ *   `Phần mở rộng video HEVC`（vi-VN の店のページで確かめた。ブラウザの拡張の `Tiện ích mở rộng` ではない）
  * - **送り出しは `thư mục gửi đi`、書き出しは `xuất`**——ja が「送り出し」と「書き出し」を分けるのと同じく割る
  * - **取り込みは `nhập`**（Apple の Photos の Import と同じ）
  * - **ゴミ箱は `Thùng rác`**——Windows も macOS も同じ語なので、OSで割れない
@@ -106,7 +106,7 @@ export const vi: Dict = {
         ["Con lăn", "Phóng to / thu nhỏ"],
         ["Kéo", "Di chuyển khi đang phóng to"],
         ["Bấm chuột phải", "Mở menu (mở, sao chép, xoay, in, thông tin, xóa…)"],
-        ["Bấm dải ảnh bên dưới", "Đến ngay ảnh đó"],
+        ["Bấm dải ảnh bên dưới", "Chuyển đến các ảnh trước hoặc sau"],
       ],
     },
   ] as { title: string; keys: [string, string][] }[],
@@ -158,7 +158,7 @@ export const vi: Dict = {
   viewerSlideshow: "Trình chiếu (Space)",
   extractSave: (key: string) => `Lưu hình này thành tệp (${key})`,
   extractCopy: (key: string) => `Sao chép hình này vào bảng tạm (${key})`,
-  extractSaveTitle: "Lưu hình vào",
+  extractSaveTitle: "Nơi lưu hình",
   extractFilter: "Hình ảnh",
   extractSaved: "Đã lưu",
   extractCopied: "Đã sao chép",
@@ -198,12 +198,12 @@ export const vi: Dict = {
   videoFailed: "Không phát được video này",
   videoOpenExternal: "Mở bằng ứng dụng mặc định",
   videoCodecNote:
-    "Video từ iPhone và các máy tương tự được ghi bằng HEVC (H.265). Để phát cần bộ giải mã của hệ điều hành; trên Windows, đó là một tiện ích mở rộng trả phí (giá thấp) trên Microsoft Store.",
+    "Video từ iPhone và các máy tương tự được ghi bằng HEVC (H.265). Để phát cần bộ giải mã của hệ điều hành; trên Windows, đó là một phần mở rộng trả phí (giá thấp) trên Microsoft Store.",
   videoCodecNoteMac:
     "macOS phát được HEVC sẵn, nên có lẽ đây là định dạng ghi hình mà máy không hỗ trợ.",
   videoCodecNoteOther:
     "Có thể hệ thống này chưa cài bộ giải mã cho định dạng ghi hình này.",
-  videoCodecHelp: "Xem Tiện ích mở rộng video HEVC (trả phí)",
+  videoCodecHelp: "Xem Phần mở rộng video HEVC (trả phí)",
   loading: "Đang tải…",
   exifTitle: "Thông tin chụp",
   exifCamera: "Máy ảnh",
@@ -238,8 +238,8 @@ export const vi: Dict = {
   bgThumbsShort: (n: number) => `Còn ${num(n)}`,
   cameraScanning: "Đang đọc thông tin máy ảnh… ",
   indexIncompleteWarning:
-    "⚠︎ Việc tạo chỉ mục tìm kiếm đã bị ngắt — kết quả tìm kiếm có thể thiếu (lần khởi động sau sẽ làm tiếp)",
-  indexProgressSuffix: "% — cho đến khi xong, kết quả tìm kiếm có thể thiếu",
+    "⚠︎ Việc tạo chỉ mục tìm kiếm đã bị ngắt — kết quả tìm kiếm đang thiếu một phần (lần khởi động sau sẽ làm tiếp)",
+  indexProgressSuffix: "% — cho đến khi xong, kết quả tìm kiếm sẽ thiếu một phần",
   removeRoot: (path: string) => `Gỡ ${path} khỏi thư viện`,
   rootMissingNotice: (name: string, count: number) =>
     `Không tìm thấy thư mục “${name}”${count > 0 ? ` (không mở được ${num(count)} ảnh trong đó)` : ""}. Nếu thư mục nằm trên USB hoặc thẻ SD, hãy cắm vào rồi bấm “Quét lại”.`,
@@ -306,13 +306,13 @@ export const vi: Dict = {
   listLastSeparator: " ",
   andMore: (n: number) => `và ${num(n)} mục khác`,
   emptyRootIsPackage:
-    "Một thư mục thư viện chính là thư viện của ứng dụng Ảnh. pictkura không đọc bên trong thư viện đó, nên sẽ không có gì hiện ra từ đây. Hãy chọn lại một thư mục có ảnh, hoặc nhập từ thẻ.",
+    "Trong các thư mục thư viện, có một mục đặt vào chính thư viện của ứng dụng Ảnh. pictkura không đọc bên trong thư viện đó, nên sẽ không có gì hiện ra từ mục này. Hãy chọn lại một thư mục có ảnh, hoặc nhập từ thẻ.",
   emptyPhotoLibrary:
     "Ngoài thư viện của ứng dụng Ảnh, không tìm thấy gì pictkura đọc được. Mặc định, pictkura không đọc bên trong ứng dụng Ảnh (phần lớn ảnh gốc nằm trên iCloud, không có trên máy). Hãy nhập từ thẻ, hoặc chọn một thư mục có ảnh.",
   emptyManagedLibrary:
     "Ngoài thư viện của các ứng dụng quản lý ảnh (Ảnh, iPhoto, Aperture…), không tìm thấy gì pictkura đọc được. pictkura không đọc bên trong các thư viện đó (vì dù có lập chỉ mục, những thay đổi về sau cũng không được cập nhật và chỉ mục sẽ bị cũ). Hãy nhập từ thẻ, hoặc chọn một thư mục có ảnh.",
   emptyRootIsManagedLibrary:
-    "Một thư mục thư viện chính là thư viện của một ứng dụng quản lý ảnh (Ảnh, iPhoto, Aperture…). pictkura không đọc bên trong thư viện đó, nên sẽ không có gì hiện ra từ đây. Hãy chọn lại một thư mục có ảnh, hoặc nhập từ thẻ.",
+    "Trong các thư mục thư viện, có một mục đặt vào chính thư viện của một ứng dụng quản lý ảnh (Ảnh, iPhoto, Aperture…). pictkura không đọc bên trong thư viện đó, nên sẽ không có gì hiện ra từ mục này. Hãy chọn lại một thư mục có ảnh, hoặc nhập từ thẻ.",
   emptyAllExcluded: (names: string) =>
     `Mọi thứ tìm thấy đều bị bỏ qua theo cài đặt loại trừ (ví dụ: ${names}). Có thể thay đổi trong tệp pictkura.toml ở thư mục cài đặt.`,
   emptyNothingHere:
@@ -320,7 +320,7 @@ export const vi: Dict = {
   calendarChecking: "Đang kiểm tra…",
   emptyTitleStalled: "Có vị trí không phản hồi",
   emptyStalled: (names: string) =>
-    `Các vị trí sau không phản hồi: ${names}. Nếu là thư mục mạng, hãy kiểm tra kết nối rồi bấm “Quét lại”. Nếu không dùng nữa, hãy gỡ chúng khỏi thư mục thư viện để kết quả của các vị trí còn lại hiện ra.`,
+    `Các vị trí sau không phản hồi: ${names}. Nếu là thư mục mạng, hãy kiểm tra kết nối rồi bấm “Quét lại”. Nếu cứ để chúng ngắt kết nối, hãy gỡ chúng khỏi thư mục thư viện để kết quả của các vị trí còn lại hiện ra.`,
   emptyChecking:
     "Đang kiểm tra các thư mục. Nếu là thư mục mạng, hãy kiểm tra kết nối rồi bấm “Quét lại”.",
   emptyLoadFailed:
@@ -351,13 +351,13 @@ export const vi: Dict = {
     `Quá nhiều nên chỉ hiển thị ${num(n)} ảnh đầu tiên. Muốn nhập hết, hãy dùng “Cả thư mục”`,
   wizardScanIncomplete: "⚠︎ Có thư mục không đọc được (có thể bị sót ảnh)",
   decoderHeifNotice: (n: number) =>
-    `⚠︎ Không tạo được hình thu nhỏ cho ${num(n)} ảnh HEIC/HEIF trên máy này (mở ra cũng không hiển thị được). Ngoài “Tiện ích mở rộng hình ảnh HEIF” miễn phí, cần thêm “Tiện ích mở rộng video HEVC” trả phí (giá thấp) để giải mã điểm ảnh`,
+    `⚠︎ Không tạo được hình thu nhỏ cho ${num(n)} ảnh HEIC/HEIF trên máy này (mở ra cũng không hiển thị được). Ngoài “Phần mở rộng hình ảnh HEIF” miễn phí, cần thêm “Phần mở rộng video HEVC” trả phí (giá thấp) để giải mã điểm ảnh`,
   decoderHeifNoticeMac: (n: number) =>
     `⚠︎ Không tạo được hình thu nhỏ cho ${num(n)} ảnh HEIC/HEIF trên máy này (mở ra cũng không hiển thị được)`,
   decoderHeifNoticeOther: (n: number) =>
     `⚠︎ Không tạo được hình thu nhỏ cho ${num(n)} ảnh HEIC/HEIF trên máy này (mở ra cũng không hiển thị được). Có thể hệ thống chưa cài bộ giải mã HEIC/HEVC`,
-  decoderHeifHow: "Tiện ích mở rộng hình ảnh HEIF (miễn phí)",
-  decoderHevcHow: "Tiện ích mở rộng video HEVC (trả phí)",
+  decoderHeifHow: "Phần mở rộng hình ảnh HEIF (miễn phí)",
+  decoderHevcHow: "Phần mở rộng video HEVC (trả phí)",
   decoderNoticeDismiss: "Không hiển thị lại",
   wizardOfflineTitle:
     "Tệp này nằm trên đám mây (không hiển thị hình ở đây; khi nhập, tệp sẽ được tải về)",
@@ -432,7 +432,7 @@ export const vi: Dict = {
   selectDay: "Chọn cả ngày này",
   bulkFavoriteOn: "Thêm vào yêu thích",
   bulkFavoriteOff: "Bỏ yêu thích",
-  bulkDelete: "Vào Thùng rác",
+  bulkDelete: "Chuyển vào Thùng rác",
   bulkCopy: "Sao chép vào thư mục",
   bulkMove: "Di chuyển vào thư mục",
   bulkViewer: "Xem các ảnh đã chọn",
@@ -523,7 +523,7 @@ export const vi: Dict = {
   importGoogle: (n: number) => ` · ${num(n)} mục vào thư mục gửi đi`,
   importGoogleFailed: (n: number) => `Không đặt được ${num(n)} mục vào thư mục gửi đi (xem nhật ký)`,
   importGoogleError: (why: string) => `Không đặt được vào thư mục gửi đi: ${why}`,
-  bulkSendGoogle: "Vào thư mục gửi đi",
+  bulkSendGoogle: "Đưa vào thư mục gửi đi",
   bulkRemoveGoogle: "Gỡ khỏi thư mục gửi đi",
   calendarSendMonth: "Đưa tháng này vào thư mục gửi đi",
   /** 年は数ではなく名前（2.010 にしない）——文字列で受ける */
@@ -568,7 +568,7 @@ export const vi: Dict = {
   burstTitleRawJpeg: (frames: number, spanMs: number, files: number) =>
     `Chụp liên tiếp ${num(frames)} ảnh trong ${num(Math.round(spanMs / 100) / 10)} giây, RAW+JPEG (${num(files)} tệp)`,
   settingsViewer: "Khi xem ảnh lớn",
-  settingsAutoAdvanceToggle: "Chuyển sang ảnh sau khi đánh giá bằng P / U",
+  settingsAutoAdvanceToggle: "Chuyển sang ảnh tiếp theo sau khi đánh giá bằng P / U",
   settingsAutoAdvanceNote:
     "Khi xem toàn màn hình, nhấn P để gắn cờ ⚑ (khác với ★ yêu thích) và U để bỏ. Nếu bật, ảnh sau sẽ hiện ngay (mỗi ảnh chỉ cần một thao tác để sàng lọc). Nếu tắt, bạn vẫn ở lại ảnh đó.",
   settingsPairView: "Hiển thị gì với cặp RAW+JPEG",
@@ -598,7 +598,7 @@ export const vi: Dict = {
   autoThumbsHeading: "Đang tự tạo hình thu nhỏ",
   autoThumbsPausedHeading: "Đã tạm dừng tự tạo hình thu nhỏ",
   autoThumbsBody: (n: number) =>
-    `Còn ${num(n)} ảnh. Khi xong, dù kéo dòng thời gian thật nhanh, ảnh vẫn hiện ra mượt mà. Không tạo hình thu nhỏ cho ảnh chỉ có trên đám mây.`,
+    `Còn ${num(n)} ảnh. Dù kéo dòng thời gian thật nhanh, ảnh vẫn sẽ hiện ra mượt mà. Không tạo hình thu nhỏ cho ảnh chỉ có trên đám mây.`,
   autoThumbsPause: "Tạm dừng",
   autoThumbsResume: "Tiếp tục",
   autoThumbsOpenSettings: "Mở Cài đặt",
