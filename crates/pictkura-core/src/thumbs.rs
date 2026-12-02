@@ -2102,8 +2102,7 @@ pub fn process_one_job(
     // 日付は `COALESCE(taken_at_ms, mtime_ms)` の mtime になる。可視要求で
     // 実物を読んだ瞬間に撮影日へ直るため、**タイルが別の日へ移ることがある**。
     // 同期クライアント経由のmtimeは撮影日に近いことが多く実害は小さいが、
-    // これを消すにはファイルを開かずにサムネイルを得る経路
-    //（WindowsのShellサムネイル）が要る。plan.md 第7部の未着手に置いた
+    // Windows は下で Shell から素性を借りるので、この代償はほぼ消えている
     // 前もって作る仕事（[`Job::Pregen`]）も開かない——利用者はまだ見ていない（2026-11-18 利用者）
     //
     // **見えたタイルも開かない**（Windows。2026-12-02 利用者「サムネイルだけなら落としてほしくない」、
@@ -2512,6 +2511,8 @@ impl QueueState {
         while i < self.later.len() {
             let (at, id) = self.later[i];
             if at > now || self.processing.contains(&id) {
+                // 時刻は来たが処理中: 少し置いて見直す。過ぎた時刻を返すと、眠らずに回り続ける（PR #384 の /code-review）
+                let at = at.max(now + std::time::Duration::from_millis(100));
                 next = Some(next.map_or(at, |n| n.min(at)));
                 i += 1;
                 continue;
@@ -2670,7 +2671,21 @@ impl ThumbQueue {
     /// 積むのも上げるのも**1回のロックの中**で行い、`notify_all` は最後の1回だけ。
     pub fn prioritize(&self, ids: &[i64]) {
         let mut state = self.lock_state();
-        let target: HashSet<i64> = ids.iter().copied().collect();
+        // OS が「作っている途中」と答えて待っている写真は、待ちの列に置いたまま（時刻が来たら [`QueueState::promote_due`]
+        // が戻す）。一覧は行が変わるたびに見えている写真を頼み直すので、ここで拾うと待たずに OS を叩き、
+        // 頼み直しの回数を数秒で使い切る（PR #384 の /code-review）
+        let waiting: HashSet<i64> = state.later.iter().map(|&(_, id)| id).collect();
+        let target: HashSet<i64> = ids
+            .iter()
+            .copied()
+            .filter(|id| !waiting.contains(id))
+            .collect();
+        let ids: Vec<i64> = ids
+            .iter()
+            .copied()
+            .filter(|id| !waiting.contains(id))
+            .collect();
+        let ids = ids.as_slice();
         // 自動の列で順番を待っている（＝働き手がまだ読んでいない）写真。下で素性を先に読ませる。降ろすついでに拾う。
         // 画面から去って降ろした写真（`demoted`）は読み終えているので、未読には数えない
         let mut unread: HashSet<i64> = HashSet::new();
@@ -3135,7 +3150,6 @@ impl ThumbnailService {
                         }
                         let camera = CameraWrite::between(camera_before, db.camera_id_of_media(id));
                         let stale = matches!(result, Ok(ThumbOutcome::Stale));
-                        finish_job(&queue, &db, id, version_before, stale);
                         // OS がまだ作っている: 少し後で頼み直す。知らせるのは最初の1回だけ（素性を書いたのはその回）
                         // ——毎回知らせると、一覧が描き直して同じ写真をすぐ頼み、待たずに OS を叩き続ける
                         let mut result = result;
@@ -3152,6 +3166,8 @@ impl ThumbnailService {
                         } else if result.is_err() {
                             queue.forget_retry(id);
                         }
+                        // 待ちの列へ入れてから処理中を外す。逆だと、その間に一覧の頼みが同じ写真を取り、待たずに OS を叩く
+                        finish_job(&queue, &db, id, version_before, stale);
                         // 失敗（壊れた画像等）は回数を記録する。上限を超えたIDは
                         // 以後の再投入が無視される（無限リトライ防止）
                         // 読めなかった新しい写真は「読み込み中」の束に残り、読み込みが一段落したところでまとめて
@@ -6377,7 +6393,6 @@ mod tests {
         );
     }
 
-    /// 画面から去った写真は優先の列から自動の列の末尾へ降りる。優先の列に居ない写真・処理中の写真には触らない
     /// OS が「作っている途中」と答えた写真は、待ってから優先の列へ戻る。待つ間は列に居ない（pictkura-dev #59）
     #[test]
     fn a_cloud_photo_the_os_is_still_making_comes_back_after_a_wait() {
@@ -6388,6 +6403,9 @@ mod tests {
         let asked = std::time::Instant::now();
         assert_eq!(queue.retry_later(1), Some(1));
         assert!(!queue.is_active(1), "待つ間は列に居ない");
+        // 一覧が描き直して頼み直しても、待ちの列に置いたまま（待たずに OS を叩かない）
+        queue.prioritize(&[1]);
+        assert!(!queue.is_active(1), "一覧の頼みで待ちを飛ばした");
         // 誰も起こさなくても、時刻が来たら働き手が自分で起きて取る
         assert_eq!(queue.pop_job(), Some((1, Job::Visible)));
         let waited = asked.elapsed();
@@ -6445,6 +6463,7 @@ mod tests {
         assert_eq!(queue.retry_later(5), Some(1));
     }
 
+    /// 画面から去った写真は優先の列から自動の列の末尾へ降りる。優先の列に居ない写真・処理中の写真には触らない
     #[test]
     fn demote_moves_passed_tiles_out_of_the_priority_lane() {
         let queue = ThumbQueue::new();
