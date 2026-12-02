@@ -51,6 +51,7 @@ import { ko, koEuro } from "../src/i18n/ko.ts";
 import { ar } from "../src/i18n/ar.ts";
 import { he } from "../src/i18n/he.ts";
 import { vi } from "../src/i18n/vi.ts";
+import { hu } from "../src/i18n/hu.ts";
 import { setNumberLocale } from "../src/i18n/plural.ts";
 import { matchLocale } from "../src/i18n/match.ts";
 import { firstWeekdayFromOs } from "../src/i18n/weekday.ts";
@@ -79,6 +80,7 @@ const DICTS: Record<string, Any> = {
   ar: ar as Any,
   he: he as Any,
   vi: vi as Any,
+  hu: hu as Any,
 };
 
 const KEYS = Object.keys(ja);
@@ -749,7 +751,7 @@ const INFLECTS: Record<string, string[]> = {
  *
  * `INFLECTS` と合わせて `DICTS` を覆い切る。**覆えていなければ下のテストが落ちる。**
  */
-const NO_PLURAL = ["ja", "zh", "zh-hant", "ko", "vi"];
+const NO_PLURAL = ["ja", "zh", "zh-hant", "ko", "vi", "hu"];
 
 /**
  * **2〜4 と 5〜 で形が変わる位置**（露語の few と many）。`INFLECTS` は 1 と 2 しか比べないので、
@@ -822,6 +824,7 @@ const APPKIT_CANCEL: Record<string, string> = {
   ar: "إلغاء",
   he: "ביטול",
   vi: "Hủy",
+  hu: "Mégsem",
 };
 
 test("確認画面のキャンセルの語は、AppKit の Cancel と同じであること（macOS の Esc）", () => {
@@ -1133,6 +1136,17 @@ const SAME_AS_EN: Record<string, string[]> = {
     "kindRaw",
     "listSeparator",
     "rejectChip", // 記号と数だけ
+  ],
+  hu: [
+    "actualSizeBadge", // `1:1`
+    "appName",
+    "burstChipShort", // `▤ 12`: 記号と数だけ
+    "exifIso",
+    "keyCtrl",
+    "kindRaw",
+    "listSeparator",
+    "rejectChip", // 記号と数だけ
+    "wizardCapped", // 数だけ
   ],
   pt: [
     "actualSizeBadge", // `1:1`
@@ -1450,6 +1464,7 @@ test("辞書のコードの選び方（梯子）", () => {
   assert.equal(pick("iw-IL"), "he");
   assert.equal(pick("iw"), "he");
   assert.equal(pick("vi-VN"), "vi");
+  assert.equal(pick("hu-HU"), "hu");
 
   // **スペイン語は地域で本国と中南米に割れる**（dev #17）
   assert.equal(pick("es-ES"), "es", "本国はそのまま");
@@ -1682,3 +1697,14 @@ test("MSIX のマニフェストが、辞書の言語をすべて宣言してい
   const expected = Object.keys(DICTS).flatMap((code) => storeTags[code] ?? [code]);
   assert.deepEqual(declared.slice().sort(), expected.slice().sort());
 });
+
+test("ハンガリー語の辞書は、変数の直後に語尾を付けず、変数の前の冠詞を a(z) と書くこと", () => {
+  // 語尾（-ba/-be・-val/-vel・-t …）と冠詞（a/az）は前の語の音で形が変わるので、名前・パス・数の直後に
+  // 付けると値次第で誤る。名詞を後ろに置いてそちらに付ける（`a(z) „${name}” mappát`・`${num(n)} fotót`）
+  const src = readFileSync(new URL("../src/i18n/hu.ts", import.meta.url), "utf8");
+  const suffixed = [...src.matchAll(/\$\{[^}]*\}["”’»')]*[-\p{L}]/gu)].map((m) => m[0]);
+  assert.deepEqual(suffixed, []);
+  const article = [...src.matchAll(/(?<![\p{L}(])[Aa]z? [„"]?\$\{/gu)].map((m) => m[0]);
+  assert.deepEqual(article, []);
+});
+

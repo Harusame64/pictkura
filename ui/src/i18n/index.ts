@@ -66,6 +66,7 @@ import { ko } from "./ko.ts";
 import { ar } from "./ar.ts";
 import { he } from "./he.ts";
 import { vi } from "./vi.ts";
+import { hu } from "./hu.ts";
 import { clockPart, num, setNumberLocale } from "./plural.ts";
 import { matchLocale } from "./match.ts";
 import { firstWeekdayFromOs } from "./weekday.ts";
@@ -89,6 +90,7 @@ const DICTS: Record<string, Dict> = {
   ar,
   he,
   vi,
+  hu,
 };
 
 /**
@@ -104,6 +106,7 @@ export const LOCALES: { code: string; label: string }[] = [
   { code: "fr", label: "Français" },
   { code: "it", label: "Italiano" },
   { code: "ru", label: "Русский" },
+  { code: "hu", label: "Magyar" },
   { code: "pt", label: "Português (Brasil)" },
   // **本国と中南米を分けたので、どちらも地域まで名乗る**。`Español` が2つ並ぶと
   // 選べない（Appleの綴りに合わせている）
