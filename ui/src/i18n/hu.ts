@@ -20,7 +20,9 @@
  * - **確認画面の取消は `Mégsem`**（AppKit の Cancel。違うと macOS で Esc が効かない）
  * - 引用符は `„…”`
  *
- * **数詞の後ろの名詞は単数**（`5 fotó`）。単複の場合分けは要らない（`NO_PLURAL`）。
+ * **数詞の後ろの名詞も、それを受ける動詞・指示語も単数**（`5 fotó nem található, ezért a helyén maradt`）。
+ * 後ろの文で `ezek`・`őket`・`-nak/-nek` の複数で指し直すと、1件のときに壊れる（agy、#385 の次の周）。
+ * 単数で受ければ場合分けは要らない（`NO_PLURAL`）。
  *
  * **語尾と冠詞は前の語の音で形が変わる**（`-ba/-be`・`-val/-vel`（子音に同化）・`a/az`）。
  * 変数（名前・パス・数）の**直後には語尾を付けない**——名詞を後ろに置いてそちらに付ける
@@ -49,7 +51,7 @@ export const hu: Dict = {
   navPicked: "⚑ Megjelöltek",
   navOutgoing: "Kimenő mappa",
   outgoingGuide:
-    "Ezt a kimenő mappát adja meg a fotószolgáltatás alkalmazásában biztonsági mentésre (szinkronizálásra) kijelölt mappaként. Ezután minden importáláskor ide kerülnek a fotók, és a szolgáltatás innen veszi át őket. Ha a Google Fotókat használja: vegye fel ezt a mappát a Google Fotók „Mappák biztonsági mentése” beállításába.",
+    "Ezt a kimenő mappát adja meg a fotószolgáltatás alkalmazásában biztonsági mentésre (szinkronizálásra) szánt mappaként. Ezután minden importáláskor a szolgáltatás innen veszi át az ide kerülő fotókat. Ha a Google Fotókat használja: adja hozzá ezt a mappát a Google Fotókban a „Mappák biztonsági mentése” lehetőséggel.",
   navKinds: "Típus",
   kindAll: "Összes",
   kindPhoto: "Képek",
@@ -81,7 +83,7 @@ export const hu: Dict = {
         ["Ctrl+C / ⌘C", "A látható kép másolása a vágólapra"],
         ["Ctrl+S / ⌘S", "A látható kép mentése fájlba"],
         ["Ctrl+P / ⌘P", "A látható fotó nyomtatása"],
-        ["Ctrl+1–3 / ⌘1–3", "Megnyitás a jobb gombos „Megnyitás a következővel” lista 1–3. alkalmazásával"],
+        ["Ctrl+1–3 / ⌘1–3", "Megnyitás a jobb gombos menü „Megnyitás ezzel: …” listájának 1–3. alkalmazásával"],
         ["F", "Kedvenc (★) be- és kikapcsolása"],
         ["I", "Fájl- és felvételi adatok (kamera, objektív, rekesz, záridő, ISO, gyújtótávolság, GPS)"],
         ["Space", "Diabemutató. Videónál lejátszás / szünet"],
@@ -113,7 +115,7 @@ export const hu: Dict = {
   browse: "Tallózás…",
   addFolderPlaceholder: folderExample("Például: ", "felhasznalo"),
   pickLibraryFolder: "Válassza ki a könyvtárhoz adandó mappát",
-  showMore: (n: number) => `+${num(n)}`,
+  showMore: (n: number) => `További ${num(n)}`,
   collapse: "Kevesebb",
   photosCount: (n: number) => `${num(n)} fotó`,
   memoriesTitle: (years: number) => `Ezen a napon, ${num(years)} éve`,
@@ -193,9 +195,9 @@ export const hu: Dict = {
   videoFailed: "A videót nem sikerült lejátszani",
   videoOpenExternal: "Megnyitás az alapértelmezett alkalmazásban",
   videoCodecNote:
-    "Az iPhone és hasonló eszközök videói HEVC (H.265) formátumúak. A lejátszáshoz az operációs rendszer dekóderére van szükség; Windowson ez egy olcsó, fizetős bővítmény a Microsoft Store-ban.",
+    "Az iPhone és hasonló eszközök videói HEVC (H.265) formátumúak. A lejátszáshoz az operációs rendszer dekóderére van szükség; Windowson ez egy fizetős bővítmény a Microsoft Store-ban.",
   videoCodecNoteMac:
-    "A macOS alapból lejátssza a HEVC-t, ezért valószínűleg olyan rögzítési formátumról van szó, amelyet nem támogat.",
+    "A macOS eleve lejátssza a HEVC-t, ezért lehet, hogy olyan rögzítési formátumról van szó, amelyet nem támogat.",
   videoCodecNoteOther:
     "Lehet, hogy ebben a környezetben nincs telepítve dekóder ehhez a rögzítési formátumhoz.",
   videoCodecHelp: "HEVC-videobővítmények megtekintése (fizetős)",
@@ -246,7 +248,7 @@ export const hu: Dict = {
     `Eltávolítja a(z) „${name}” mappát a könyvtárból?\nA fotófájlok nem törlődnek, de a benne lévő fotók ★ és ⚑ jelölései elvesznek.`,
   rootTempConfirm: (path: string) =>
     `A(z) „${path}” mappa egy ideiglenes mappán belül van.\nAz operációs rendszer vagy más alkalmazások szó nélkül törölhetik az itt lévő fájlokat. Mégis hozzáadja a könyvtárhoz?`,
-  rootTempConfirmOk: "Hozzáadás mégis",
+  rootTempConfirmOk: "Hozzáadás",
   destTempConfirm: (path: string) =>
     `A(z) „${path}” mappa egy ideiglenes mappán belül van.\nAz ide importált fotókat az operációs rendszer vagy más alkalmazások szó nélkül törölhetik. A kártya törlése után ezek a fotók sehol máshol nem lesznek meg. Mégis ezt választja célmappának?`,
   destTempConfirmOk: "Legyen ez a célmappa",
@@ -259,7 +261,7 @@ export const hu: Dict = {
   rootMissingTip: (path: string) =>
     `${path} — nem található. Ha USB-meghajtón vagy SD-kártyán van, csatlakoztassa, majd kattintson az „Újraolvasás” gombra`,
   importFrom: (path: string) => `Importálás innen: ${path}`,
-  filterByCamera: (name: string) => `Csak ezzel készült fotók: ${name}`,
+  filterByCamera: (name: string) => `Csak az ezzel készült fotók megjelenítése: ${name}`,
   scrubRailLabel: "Idővonal (húzással mozgatható)",
   importing: (done: number, total: number) => `Importálás… ${num(done)}/${num(total)}`,
   importDone: (copied: number, skipped: number) =>
@@ -275,7 +277,7 @@ export const hu: Dict = {
   wizardTitle: "Importálás",
   wizardSources: "Forrás",
   wizardOtherFolder: "Másik mappa…",
-  wizardRefresh: "Meghajtók újrakeresése",
+  wizardRefresh: "Meghajtók frissítése",
   wizardRemovable: "Cserélhető",
   wizardNoDrives: "Nem található meghajtó",
   emptyTitle: "Még nincsenek fotók",
@@ -303,9 +305,9 @@ export const hu: Dict = {
   emptyRootIsPackage:
     "A könyvtármappák egyike maga a Fotók alkalmazás könyvtára. A pictkura nem olvassa annak belsejét, ezért abból a mappából semmi sem fog megjelenni. Válasszon egy mappát, amelyben fotók vannak, vagy importáljon kártyáról.",
   emptyPhotoLibrary:
-    "A Fotók alkalmazás könyvtárán kívül semmi olyat nem talált, amit a pictkura kezelni tud. A pictkura alapértelmezés szerint nem olvassa a Fotók belsejét (az eredetik többsége az iCloudban van, nem ezen a gépen). Importáljon kártyáról, vagy válasszon egy mappát, amelyben fotók vannak.",
+    "A Fotók alkalmazás könyvtárán kívül nem található semmi olyasmi, amit a pictkura kezelni tud. A pictkura alapértelmezés szerint nem olvassa a Fotók belsejét (az eredetik többsége az iCloudban van, nem ezen a gépen). Importáljon kártyáról, vagy válasszon egy mappát, amelyben fotók vannak.",
   emptyManagedLibrary:
-    "A fotókezelő alkalmazások (Fotók, iPhoto, Aperture stb.) könyvtárain kívül semmi olyat nem talált, amit a pictkura kezelni tud. A pictkura ezek belsejét nem olvassa (ha indexelné is, a későbbi változások nem jutnának el hozzá, és az index elavulna). Importáljon kártyáról, vagy válasszon egy mappát, amelyben fotók vannak.",
+    "A fotókezelő alkalmazások (Fotók, iPhoto, Aperture stb.) könyvtárain kívül nem található semmi olyasmi, amit a pictkura kezelni tud. A pictkura ezek belsejét nem olvassa (ha indexelné is, a későbbi változások nem jutnának el hozzá, és az index elavulna). Importáljon kártyáról, vagy válasszon egy mappát, amelyben fotók vannak.",
   emptyRootIsManagedLibrary:
     "A könyvtármappák egyike maga egy fotókezelő alkalmazás (Fotók, iPhoto, Aperture stb.) könyvtára. A pictkura nem olvassa annak belsejét, ezért abból a mappából semmi sem fog megjelenni. Válasszon egy mappát, amelyben fotók vannak, vagy importáljon kártyáról.",
   emptyAllExcluded: (names: string) =>
@@ -325,7 +327,7 @@ export const hu: Dict = {
   wizardUnreadable: "A mappa nem olvasható (lehet, hogy eltávolították)",
   wizardCounting: "Betöltés…",
   wizardSelectAll: "Összes kijelölése",
-  wizardSelectNew: "Csak a még nem importáltak",
+  wizardSelectNew: "Csak az újak kijelölése",
   wizardClearSelection: "Kijelölés megszüntetése",
   wizardSelected: (n: number) => `${num(n)} kijelölve`,
   wizardImportedBadge: "✓",
@@ -335,7 +337,7 @@ export const hu: Dict = {
     "Ez a név többször is szerepel a kártyán. Hogy a célmappában lévő fájl ez a fotó-e, csak a tartalom beolvasása után derül ki (importáláskor ellenőrizzük; ha ugyanaz, nem készül második példány)",
   wizardDestination: "Célmappa",
   wizardChangeDestination: "Módosítás",
-  wizardStructure: "Rendezés",
+  wizardStructure: "Mappaszerkezet",
   wizardImportButton: (n: number) => `${num(n)} importálása`,
   wizardImportAll: "Az egész mappa importálása (az almappákkal együtt)",
   wizardImportAllShort: "Egész mappa",
@@ -343,14 +345,14 @@ export const hu: Dict = {
   wizardDeepHint: "Az egész adathordozót átnézi, így nem kell tudnia, hol vannak a fotók",
   wizardScanning: "Keresés az adathordozón…",
   wizardTruncated: (n: number) =>
-    `Túl sok, ezért csak az első ${num(n)} látható. Az összeshez használja az „Egész mappa” lehetőséget`,
+    `Túl sok, ezért csak az első ${num(n)} látható. Az összes importálásához használja az „Egész mappa” lehetőséget`,
   wizardScanIncomplete: "⚠︎ Egyes mappák nem olvashatók (fotók maradhattak ki)",
   decoderHeifNotice: (n: number) =>
-    `⚠︎ ${num(n)} HEIC/HEIF fotóhoz ebben a környezetben nem készíthető miniatűr (megnyitva sem jelenik meg). Az ingyenes „HEIF képkiterjesztés” mellett a képpontok dekódolásához a fizetős „HEVC-videobővítmények” is kell`,
+    `⚠︎ ${num(n)} HEIC/HEIF fotóhoz ebben a környezetben nem készíthető miniatűr (megnyitáskor a fotó sem jelenik meg). Az ingyenes „HEIF képkiterjesztés” mellett a képpontok dekódolásához a fizetős „HEVC-videobővítmények” csomag is kell`,
   decoderHeifNoticeMac: (n: number) =>
-    `⚠︎ ${num(n)} HEIC/HEIF fotóhoz ebben a környezetben nem készíthető miniatűr (megnyitva sem jelenik meg)`,
+    `⚠︎ ${num(n)} HEIC/HEIF fotóhoz ebben a környezetben nem készíthető miniatűr (megnyitáskor a fotó sem jelenik meg)`,
   decoderHeifNoticeOther: (n: number) =>
-    `⚠︎ ${num(n)} HEIC/HEIF fotóhoz ebben a környezetben nem készíthető miniatűr (megnyitva sem jelenik meg). Lehet, hogy nincs telepítve HEIC/HEVC dekóder`,
+    `⚠︎ ${num(n)} HEIC/HEIF fotóhoz ebben a környezetben nem készíthető miniatűr (megnyitáskor a fotó sem jelenik meg). Lehet, hogy nincs telepítve HEIC/HEVC dekóder`,
   decoderHeifHow: "HEIF képkiterjesztés (ingyenes)",
   decoderHevcHow: "HEVC-videobővítmények (fizetős)",
   decoderNoticeDismiss: "Ne jelenjen meg többé",
@@ -358,7 +360,7 @@ export const hu: Dict = {
     "Ez a fájl a felhőben van (itt nem jelenik meg előnézet; importáláskor letöltődik)",
   wizardHideImported: "A már importáltak elrejtése",
   wizardAllImported: "Nincs új fotó (ebben a mappában már minden importálva van)",
-  wizardHiddenCount: (n: number) => `${num(n)} már importált elrejtve`,
+  wizardHiddenCount: (n: number) => `${num(n)} már importált fotó elrejtve`,
   wizardEtaSeconds: (n: number) => `még kb. ${num(n)} mp`,
   wizardEtaMinutes: (n: number) => `még kb. ${num(n)} perc`,
   wizardEtaCalculating: "a hátralévő idő becslése…",
@@ -368,8 +370,8 @@ export const hu: Dict = {
   menuOpenWith: (name: string) => `Megnyitás ezzel: ${name}`,
   menuOpenWithOther: "Megnyitás más alkalmazással…",
   pickAnotherApp: "Másik alkalmazás választása…",
-  menuReveal: "A fájl helyének megnyitása",
-  menuMoreOptions: "További lehetőségek megjelenítése",
+  menuReveal: "Fájl helyének megnyitása",
+  menuMoreOptions: "További beállítások megjelenítése",
   menuCopyImage: "Kép másolása a vágólapra",
   menuRotateRight: "Forgatás jobbra",
   menuRotateLeft: "Forgatás balra",
@@ -389,9 +391,9 @@ export const hu: Dict = {
   printPerPage: "Fotók laponként",
   printCaptions: "Fájlnév és felvétel dátuma",
   printTooMany: (max: number) =>
-    `Ennyi fotóval laponként egyszerre legfeljebb ${num(max)} fotó nyomtatható. Növelje a laponkénti számot, vagy jelöljön ki kevesebb fotót.`,
+    `Laponként ennyi fotóval egyszerre legfeljebb ${num(max)} fotó nyomtatható. Növelje a laponkénti számot, vagy jelöljön ki kevesebb fotót.`,
   printPreparingN: (done: number, total: number) => `Nyomtatás előkészítése… ${num(done)}/${num(total)}`,
-  printSkipped: (n: number) => `${num(n)} elem nem nyomtatható (videók stb.), ezeket kihagytuk.`,
+  printSkipped: (n: number) => `${num(n)} elem nem nyomtatható (videók stb.), ezért kimaradt.`,
   errPrint: "A nyomtatáshoz szükséges képet nem sikerült előkészíteni.",
   errShellMenu: "A Fájlkezelő menüje nem jeleníthető meg.",
   menuDelete: "Törlés (a Lomtárba)",
@@ -415,9 +417,9 @@ export const hu: Dict = {
     n === 1 ? "Áthelyezi ezt a fotót a Lomtárba?" : `Áthelyez ${num(n)} fotót a Lomtárba?`,
   deleted: (n: number) => `${num(n)} fotó a Lomtárba került`,
   deletedSomeLeft: (n: number, left: number) =>
-    `${num(n)} fotó a Lomtárba került (${num(left)} fotó nem található, ezek a helyükön maradtak)`,
+    `${num(n)} fotó a Lomtárba került (${num(left)} fotó nem található, ezért a helyén maradt)`,
   deletedMissing: (n: number, missing: number) =>
-    `${num(n)} fotó a Lomtárba került (${num(missing)} fotó már nincs a könyvtárban, ezeket nem helyeztük át)`,
+    `${num(n)} fotó a Lomtárba került (${num(missing)} fotó már nincs a könyvtárban, ezért nem lett áthelyezve)`,
   selectItem: "Kijelölés",
   selectedCount: (n: number) => `${num(n)} kijelölve`,
   selectAll: "Összes kijelölése",
@@ -425,18 +427,18 @@ export const hu: Dict = {
   selectDay: "Az egész nap kijelölése",
   bulkFavoriteOn: "Hozzáadás a kedvencekhez",
   bulkFavoriteOff: "Eltávolítás a kedvencek közül",
-  bulkDelete: "Áthelyezés a Lomtárba",
+  bulkDelete: "A Lomtárba",
   bulkCopy: "Másolás mappába",
   bulkMove: "Áthelyezés mappába",
   bulkViewer: "A kijelöltek megtekintése",
   pickExportFolder: "Válassza ki az exportálás célmappáját",
-  pickMoveFolder: "Válassza ki, hová kerüljenek",
+  pickMoveFolder: "Válassza ki az áthelyezés célmappáját",
   moveConfirm: (n: number) =>
     n === 1
       ? "Áthelyezi ezt a fotót a következő lépésben választott mappába?\nEltűnik a jelenlegi helyéről, és kikerül a könyvtárból is.\nA ★ és ⚑ jelölések nem kerülnek át."
       : `Áthelyez ${num(n)} fotót a következő lépésben választott mappába?\nEltűnnek a jelenlegi helyükről, és kikerülnek a könyvtárból is.\nA ★ és ⚑ jelölések nem kerülnek át.`,
   confirmCancel: "Mégsem",
-  deleteConfirmOk: "Áthelyezés a Lomtárba",
+  deleteConfirmOk: "Lomtárba helyezés",
   moveConfirmOk: "Célhely kiválasztása",
   rootRemoveConfirmOk: "Eltávolítás",
   exporting: (done: number, total: number, name: string) =>
@@ -489,7 +491,7 @@ export const hu: Dict = {
   settingsStackBurstsNote:
     "Az ugyanazzal a kamerával gyors egymásutánban készült fotók a listában egy csempeként jelennek meg. Csak azokra a fotókra vonatkozik, amelyeknél a felvétel ideje a másodperc törtrészéig rögzítve van (egyes kamerák ezt nem rögzítik). A listában a jobb gombos menüből adott ★ és ⚑ csak a borítófotóra kerül; a törlés és a kijelölés az egész sorozatra vonatkozik. Nagy nézetben a sorozat nincs összevonva, a fotók egyenként követik egymást.",
   settingsBurstGap: "Sorozaton belüli legnagyobb szünet",
-  settingsOutgoing: "Kimenő",
+  settingsOutgoing: "Kimenő mappa",
   settingsGoogleToggle: "Az importált fotók a kimenő mappába is",
   settingsGoogleNote:
     "Minden importáláskor a fotók a kimenő mappába is bekerülnek (ez nem foglal több lemezterületet). RAW+JPEG párokból csak a JPEG. Ha a Google Fotókat használja: vegye fel ezt a mappát a Google Fotók „Mappák biztonsági mentése” beállításába.",
@@ -503,7 +505,7 @@ export const hu: Dict = {
   settingsGoogleFoldersNote:
     "Kimenő mappák, amelyekbe a pictkura eddig fotókat tett (meghajtónként egy). Ha a Google Fotókat használja: minden használt mappát vegyen fel a „Mappák biztonsági mentése” beállításba.",
   settingsGoogleVideo: "Videók is",
-  settingsGoogleRawOnly: "Csak RAW-ként készült felvételek",
+  settingsGoogleRawOnly: "Csak RAW felvételek",
   googleRawOnlyNone: "Kimaradnak",
   googleRawOnlyEmbedded: "A beágyazott JPEG kerül be",
   settingsGoogleRawOnlyNote:
@@ -515,7 +517,7 @@ export const hu: Dict = {
   pickGoogleFolder: "Válassza ki a kimenő mappát",
   importGoogle: (n: number) => ` · ${num(n)} a kimenő mappába`,
   importGoogleFailed: (n: number) => `${num(n)} nem került a kimenő mappába (lásd a naplót)`,
-  importGoogleError: (why: string) => `Semmi sem került a kimenő mappába: ${why}`,
+  importGoogleError: (why: string) => `Nem sikerült a kimenő mappába helyezni: ${why}`,
   bulkSendGoogle: "A kimenő mappába",
   bulkRemoveGoogle: "Eltávolítás a kimenő mappából",
   calendarSendMonth: "Ez a hónap a kimenő mappába",
@@ -545,7 +547,7 @@ export const hu: Dict = {
   googleSent: (total: number, already: number) =>
     `${num(total)} elem a kimenő mappába került${already > 0 ? ` (ebből ${num(already)} már ott volt)` : ""}`,
   googleSentCloudOnly: (n: number) =>
-    `${num(n)} elem csak a felhőben van, ezért nem került a mappába. Töltse le őket, majd küldje újra.`,
+    `${num(n)} elem csak a felhőben van, ezért nem került a mappába. Letöltés után küldje újra.`,
   googleRemoved: (n: number) => `${num(n)} elem eltávolítva a kimenő mappából`,
   googleRemoveFailed: (n: number) =>
     `${num(n)} elem most nem távolítható el (például nincs csatlakoztatva a meghajtó). A pictkura a következő indításkor újra megpróbálja.`,
@@ -554,7 +556,7 @@ export const hu: Dict = {
   burstGapOption: (seconds: number) => `${num(seconds)} mp-en belül`,
   burstChip: (frames: number) => `▤ Sorozat ${num(frames)}`,
   burstChipShort: (frames: number) => `▤ ${num(frames)}`,
-  spreadStack: "Kibontás, hogy egyenként lássa",
+  spreadStack: "Kibontás, hogy egyenként lássa őket",
   foldStack: "Összecsukás",
   burstTitle: (frames: number, spanMs: number, files: number) =>
     `Sorozat: ${num(frames)} kocka ${num(Math.round(spanMs / 100) / 10)} mp alatt (${num(files)} fájl)`,
@@ -572,7 +574,7 @@ export const hu: Dict = {
     "Hogyan lépked nagy nézetben a listában egy csempébe vont párokon. Ha csak az egyik látszik, a ★, ⚑, ✕ és a törlés a pár mindkét fájljára vonatkozik. Ha mindkettő látszik, csak az éppen nézett fájlra. Nagy nézetben a RAW / JPEG gombokkal is válthat. Ha a párok a listában nincsenek összevonva, mindkét fájl megjelenik.",
   viewerPairSide: "A pár melyik fájlja látszódjon (a beállításokba is mentődik)",
   settingsTransition: "Lépés a következő fotóra",
-  settingsSlideshowTransition: "Diabemutató áttűnése",
+  settingsSlideshowTransition: "Diabemutató átmenete",
   transitionNone: "Nincs",
   transitionSlide: "Csúsztatás",
   transitionFade: "Áttűnés",
@@ -581,7 +583,7 @@ export const hu: Dict = {
   settingsAutoplay: "USB-meghajtó vagy SD-kártya csatlakoztatásakor",
   settingsAutoplayNote:
     "A telepítővel vagy a Microsoft Store-ból telepített pictkura esetén csatlakoztatáskor a lehetőségek között megjelenik a „pictkura で写真を取り込む” (fotók importálása a pictkurával) elem; az elem neve japánul látható, kivéve az angol MSI-t, ahol „Import photos with pictkura”. A hordozható változatnál nem jelenik meg. Amíg nem választja ki, a pictkura nem indul el. Ha egyszer kiválasztja, a Windows megjegyzi alapértelmezett műveletként az adott eszköztípushoz (a memóriakártya és az USB-meghajtó külön beállítás), és ezután minden csatlakoztatáskor megnyílik az importálási ablak. Az alapértelmezett műveletet a Windows „Automatikus lejátszás” beállításainál módosíthatja.",
-  settingsAutoplayOpenWindows: "A Windows automatikus lejátszás beállításainak megnyitása",
+  settingsAutoplayOpenWindows: "Automatikus lejátszás megnyitása (Windows)",
   settingsGraphics: "Grafika",
   settingsHardwareAccelerationToggle: "Grafikus gyorsítás használata",
   bgAutoThumbs: (n: number) => `Miniatűrök automatikus készítése (még ${num(n)})`,
@@ -611,11 +613,11 @@ export const hu: Dict = {
     "Akkor használja, ha a miniatűrök hibásan jelennek meg, vagy a fotók tájolása nem jól látszik. Minden meglévő miniatűrt töröl és újra elkészít (az eredeti fotófájlok nem törlődnek).",
   settingsRebuildThumbsButton: "Újraépítés…",
   rebuildThumbsConfirm:
-    "Törli az összes meglévő miniatűrt, és újra elkészíti őket? Az eredeti fotófájlok nem törlődnek. A miniatűrök a megtekintett fotóktól kezdve készülnek el.",
+    "Törli az összes meglévő miniatűrt, és újra elkészíti őket? Az eredeti fotófájlok nem törlődnek. A miniatűrök a fotók megjelenítésekor, sorban készülnek el.",
   rebuildThumbsOk: "Újraépítés",
   dayUnread: "Beolvasás alatt álló fotók",
   calendarUnread: (n: number) =>
-    `${num(n)} fotó felvételi dátumának beolvasása folyamatban van. Ha elkészül, itt jelennek meg.`,
+    `${num(n)} fotó felvételi dátumának beolvasása folyamatban van. Ha elkészül, itt jelenik meg.`,
   searchKeyHint: {
     year: "Szűrés a felvétel éve szerint",
     camera: "Szűrés kamera szerint",
@@ -628,12 +630,12 @@ export const hu: Dict = {
     "Általában hagyja bekapcsolva. Ha a képernyőn valami rosszul jelenik meg, kipróbálhatja kikapcsolva. Kikapcsolva a videólejátszás jobban terheli a processzort. A változás a pictkura következő indításakor lép életbe.",
   settingsImportWaitingFrom: (path: string) =>
     `Importálás vár innen: ${path}. A Beállítások bezárásakor megnyílik.`,
-  settingsImportWaiting: "Egy importálás vár. A Beállítások bezárásakor megnyílik.",
+  settingsImportWaiting: "Importálás várakozik. A Beállítások bezárásakor megnyílik.",
   settingsImportWaitingOpen: "Bezárás és importálás",
   settingsAbout: "Névjegy",
   settingsAboutLicense: "MIT-licenc alatt terjesztjük.",
   settingsManual: "Kézikönyv",
-  settingsOssLicenses: "Felhasznált nyílt forráskódú szoftverek",
+  settingsOssLicenses: "Felhasznált nyílt forráskód",
   settingsDocNotBundled: "(fejlesztői futtatásban nincs mellékelve)",
   settingsLog: "Napló megnyitása",
   settingsLogNone: "(még nincs bejegyzés)",
@@ -660,10 +662,10 @@ export const hu: Dict = {
   filterCondQuery: (q: string) => `keresés: „${q}”`,
   filterCondCamera: (name: string) => `kamera: ${name}`,
   filterEmptyClearSearch: "Keresés törlése",
-  errGoogleOverlapsRoot: "Nem választható könyvtármappa, a benne lévő mappa, sem az azt tartalmazó mappa.",
+  errGoogleOverlapsRoot: "Nem választható könyvtármappa, benne lévő mappa, sem azt tartalmazó mappa.",
   errGoogleInsideSync: "Szinkronizált mappán (OneDrive, Google Drive, Dropbox, iCloud Drive stb.) belüli hely nem választható.",
   errGoogleNoHardLinks: "Erre a meghajtóra nem tehető (az exFAT, a FAT és hasonlók nem támogatják a rögzített hivatkozásokat).",
-  errGoogleWholeVolume: "Az importálás célja egy teljes meghajtó, így nincs rajta hely, ahová a kimenő mappa kerülhetne. Változtassa meg az importálás célmappáját.",
+  errGoogleWholeVolume: "Az importálás célja egy teljes meghajtó, így nincs rajta külön hely, ahová a kimenő mappa kerülhetne. Változtassa meg az importálás célmappáját.",
   errGoogleNoName: "Magát a meghajtót nem lehet kiválasztani. Válasszon egy mappát rajta.",
   errGoogleLinkInTheWay: "A kimenő mappa szimbolikus hivatkozás. Válasszon másik helyet.",
   errGoogleIo: "A kimenő mappa nem olvasható vagy nem írható.",
@@ -672,7 +674,7 @@ export const hu: Dict = {
   errAppGone: "Ez az alkalmazás már nem szerepel a fotó megnyitási lehetőségei között. Próbálja újra.",
   errOpenWith: "Ezzel az alkalmazással nem sikerült megnyitni.",
   errRotateNoOrientation: "A fotó nem tartalmaz tájolási adatot, ezért nem forgatható.",
-  errRotateXmp: "A forgatás ütközne a képszerkesztők által használt tájolási adattal (XMP), ezért nem forgatható.",
+  errRotateXmp: "A forgatás ütközne a képszerkesztők által használt tájolási adattal (XMP), ezért a fotó nem forgatható.",
   errRotateCloudOnly: "A fotó csak a felhőben van, ezért nem forgatható. Töltse le, majd próbálja újra.",
   errRotateCameraCard: "A kamera kártyáján lévő fotókat importálási forrásként változatlanul hagyjuk, ezért nem forgathatók. Importálja, majd forgassa el.",
   errRotateNotReady: "A fotó adatainak beolvasása folyamatban van. Várjon egy kicsit, majd próbálja újra.",
@@ -699,12 +701,12 @@ export const hu: Dict = {
   fileOpBusy: "Várja meg az előző művelet végét, majd próbálja újra.",
   errFolderNotAbsolute: "Adja meg a mappa teljes elérési útját.",
   errTrashFailed: "Nem sikerült a Lomtárba helyezni.",
-  errTrashUnreachable: "A meghajtó vagy a mappa nem érhető el, ezért semmi sem került a Lomtárba.",
+  errTrashUnreachable: "A meghajtó vagy a mappa nem található, ezért nem sikerült a Lomtárba helyezni.",
   errTrashPartly: (n: number) =>
     `${num(n)} fotó a Lomtárba került; a többit nem sikerült áthelyezni.`,
   errNoLogYet: "Még nincs bejegyzés.",
   errOutgoingFolderMissing:
-    "A kimenő mappa nem található. A „Kimenő” bekapcsolásakor létrejön (ha már be van kapcsolva, kapcsolja ki, majd be).",
+    "A kimenő mappa nem található. A kimenő mappa beállításának bekapcsolásakor létrejön (ha már be van kapcsolva, kapcsolja ki, majd be).",
   errOpenOutgoingFailed:
     "A kimenő mappát nem sikerült megnyitni. Az „Elérési út másolása” gombbal másolja ki a helyét, és nyissa meg onnan.",
   errNotBundled: "Ebben a futtatási környezetben nincs mellékelve.",
