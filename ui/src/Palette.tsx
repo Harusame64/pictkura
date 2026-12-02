@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { calendarYear } from "./i18n/plural.ts";
 import { type Camera, type DaySummary } from "./api";
 import { formatDayKey, t } from "./i18n";
 import { actionMatch, orderSearchAndActions } from "./paletteOrder";
@@ -86,8 +87,10 @@ export default function Palette({
           if (out.length >= MAX_PER_GROUP) break;
           if (day.day_key <= 0) continue; // 「読み込み中」の束は日付ではない
           const key = String(day.day_key);
+          // 画面の暦の年でも引く（タイ語は仏暦: `2562-08` を打つ。`plural.ts` の `calendarYear`）
+          const shownKey = String(calendarYear(Math.floor(day.day_key / 10000))) + key.slice(4);
           const label = formatDayKey(day.day_key);
-          if (key.startsWith(digits) || label.includes(q)) {
+          if (key.startsWith(digits) || shownKey.startsWith(digits) || label.includes(q)) {
             out.push({
               group: t.paletteGroupJumpDate,
               icon: "calendar",

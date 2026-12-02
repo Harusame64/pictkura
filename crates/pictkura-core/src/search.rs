@@ -352,6 +352,23 @@ const MIN_YEAR: i64 = 1800;
 const MAX_YEAR: i64 = 9999;
 
 /// 「何にも当たらない範囲」を作るための番兵（`day_from > day_to`）。
+/// **仏暦の年として読む下限**（仏暦 2443 年 = 西暦 1900 年）。タイ語の画面は年を仏暦で出す
+/// （`ui/src/i18n/plural.ts` の `calendarYear`）ので、見たとおり `year:2562` と打たれる。
+/// 仏暦と西暦は 543 年離れていて、この範囲の西暦（2443 年〜）に撮られた写真は無い——
+/// どの言語の画面でも、ここから上は仏暦と読んで 543 を引く。
+const BUDDHIST_ERA_FROM: i64 = 2443;
+const BUDDHIST_ERA_OFFSET: i64 = 543;
+
+/// 打たれた年を西暦へ。仏暦の範囲なら 543 を引き、そのあとで年の範囲を見る
+fn gregorian_year(year: i64) -> Option<i64> {
+    let year = if year >= BUDDHIST_ERA_FROM {
+        year - BUDDHIST_ERA_OFFSET
+    } else {
+        year
+    };
+    (MIN_YEAR..=MAX_YEAR).contains(&year).then_some(year)
+}
+
 const MIN_DAY_KEY: i64 = MIN_YEAR * 10000;
 const MAX_DAY_KEY: i64 = MAX_YEAR * 10000 + 1231;
 
@@ -379,10 +396,7 @@ fn parse_year(value: &str) -> Option<(i64, i64)> {
     if value.len() != 4 || !value.chars().all(|c| c.is_ascii_digit()) {
         return None;
     }
-    let year: i64 = value.parse().ok()?;
-    if !(MIN_YEAR..=MAX_YEAR).contains(&year) {
-        return None;
-    }
+    let year = gregorian_year(value.parse().ok()?)?;
     Some((year * 10000 + 101, year * 10000 + 1231))
 }
 
@@ -420,10 +434,7 @@ fn parse_date_range(token: &str) -> Option<(i64, i64)> {
     if nums.len() == 1 && !had_unit {
         return None;
     }
-    let year = *nums.first()?;
-    if !(MIN_YEAR..=MAX_YEAR).contains(&year) {
-        return None;
-    }
+    let year = gregorian_year(*nums.first()?)?;
     match nums.len() {
         1 => Some((year * 10000 + 101, year * 10000 + 1231)),
         2 => {
@@ -675,6 +686,19 @@ mod tests {
         // 年の範囲は `2019年` 側と揃っている
         assert_eq!(parse_year("1800"), parse_date_range("1800年"));
         assert_eq!(parse_year("1799"), parse_date_range("1799年"));
+    }
+
+    #[test]
+    fn a_buddhist_era_year_reads_as_the_same_days() {
+        // タイ語の画面は年を仏暦で出す（2019 年 = 仏暦 2562）。見たとおり打っても同じ日に当たる
+        assert_eq!(parse_year("2562"), parse_year("2019"));
+        assert_eq!(parse_date_range("2562-08"), parse_date_range("2019-08"));
+        assert_eq!(parse_date_range("2562/8/11"), Some((20190811, 20190811)));
+        // 境目: 仏暦 2443 = 西暦 1900。その1つ手前（2442）は西暦のまま（年の範囲の内側）
+        assert_eq!(parse_year("2443"), Some((19000101, 19001231)));
+        assert_eq!(parse_year("2442"), Some((24420101, 24421231)));
+        // 上の端も仏暦として読む（9999 = 西暦 9456）
+        assert_eq!(parse_year("9999"), Some((94560101, 94561231)));
     }
 
     #[test]

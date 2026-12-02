@@ -10,6 +10,8 @@
  * - 別名（`cam:` `type:` `年:` `カメラ:` `種類:`）で打っても値の候補を出す。差し込むときは打ったキーのまま
  */
 
+import { calendarYear } from "./i18n/plural.ts";
+
 /** 候補に出すキー（英語の綴り）。`hint` は呼ぶ側が言語の辞書から引く鍵 */
 export const SEARCH_KEYS = ["year", "camera", "kind", "folder", "fav", "pick"] as const;
 export type SearchKey = (typeof SEARCH_KEYS)[number];
@@ -85,7 +87,9 @@ export function suggest(
     // 全角の数字（`年:２０`）・アラビア・インド数字（`٢٠`）も、検索の文法が受けるので**年だけ** ASCII に揃えて比べる。
     // カメラ名は打ったとおりに比べる（名前の中の数字を揃えると別のカメラに当たった。PR #353 の codex）
     const digits = asciiDigits(value);
+    // 候補は画面の暦の年で出して差し込む（タイ語は仏暦の 2562。検索はどちらの年も受ける。`plural.ts` の `calendarYear`）
     return data.years
+      .map((y) => ({ ...y, year: calendarYear(y.year) }))
       .filter((y) => String(y.year).startsWith(digits) && String(y.year) !== digits)
       .slice(0, max)
       .map((y) => ({ type: "year" as const, year: y.year, count: y.count, insert: `${typedKey}:${y.year} ` }));

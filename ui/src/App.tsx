@@ -201,6 +201,7 @@ import {
   t,
 } from "./i18n";
 import { errText } from "./i18n/err.ts";
+import { year } from "./i18n/plural.ts";
 // パレットの操作は英語の名前でも当たる（IME で変換する言語で、英語のまま打てるように）
 import { en } from "./i18n/en.ts";
 import { filterConditions, joinConditions } from "./filterEmpty";
@@ -10992,7 +10993,7 @@ export default function App({ openAtStart = null }: { openAtStart?: string[] | n
                 },
                 {
                   id: "calendar-send-year",
-                  label: t.calendarSendYear(String(calMenu.year)),
+                  label: t.calendarSendYear(year(calMenu.year)),
                   run: () => {
                     const base = calMenu.year * 10000;
                     sendDaysToGoogle(base + 101, base + 1231).catch((e) => fail(errText(e)));

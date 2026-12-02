@@ -45,6 +45,15 @@ let format: Intl.NumberFormat | null = null;
 let yearFormat: Intl.NumberFormat | null = null;
 /** 時計表記の2桁（`05`） */
 let pad2Format: Intl.NumberFormat | null = null;
+/**
+ * **暦の年のずれ**。タイ（`th`）の `Intl` は日付を仏暦で書く（2019 年 → 2562）。日付の見出し・カレンダーは
+ * `Intl` が書くので仏暦になるが、帯の年・検索の候補・「この年を送り出しへ」は年を数で持って `year()` で書く
+ * ——ここで同じだけずらさないと、同じ画面に 2562 と 2019 が並ぶ（2026-12-02、タイ語を足したとき）。
+ * ずらすのは画面に出す年だけ。ファイル名・取り込みのフォルダ・EXIF は西暦のまま（検索はどちらの年も受ける。
+ * `search.rs` の `BUDDHIST_ERA_FROM`）。仏暦以外の暦（ペルシア暦など）は年の境が西暦とずれるので、
+ * 足し算では写せない——辞書を足すときに考える
+ */
+let eraOffset = 0;
 
 /** 桁区切りに使うロケールを渡す。`index.ts` が `formatLocale` を決めた直後に1度だけ呼ぶ */
 export function setNumberLocale(tag: string): void {
@@ -52,13 +61,18 @@ export function setNumberLocale(tag: string): void {
     format = new Intl.NumberFormat(tag);
     yearFormat = new Intl.NumberFormat(tag, { useGrouping: false });
     pad2Format = new Intl.NumberFormat(tag, { useGrouping: false, minimumIntegerDigits: 2 });
+    eraOffset = new Intl.DateTimeFormat(tag).resolvedOptions().calendar === "buddhist" ? 543 : 0;
   } catch {
     // 綴りを受け付けないロケール。桁区切り無しで出す（画面は落とさない）
     format = null;
     yearFormat = null;
     pad2Format = null;
+    eraOffset = 0;
   }
 }
+
+/** 画面に出す暦の年（数）。西暦の `y` を、書式ロケールの暦へ（タイは仏暦で +543） */
+export const calendarYear = (y: number): number => y + eraOffset;
 
 /**
  * **年**。`num()` を通すと `2,026` になるので年は `String(year)` で書いてきたが、それだと
@@ -67,7 +81,9 @@ export function setNumberLocale(tag: string): void {
  */
 export const year = (y: number | string): string => {
   const n = typeof y === "string" ? Number(y) : y;
-  return yearFormat && Number.isFinite(n) ? yearFormat.format(n) : String(y);
+  if (!Number.isFinite(n)) return String(y);
+  const shown = calendarYear(n);
+  return yearFormat ? yearFormat.format(shown) : String(shown);
 };
 
 /**
