@@ -5720,7 +5720,9 @@ mod tests {
 
         let dir = tempfile::tempdir().unwrap();
         let src = dir.path().join("cloud.jpg");
-        make_test_jpeg(&src, 640, 480);
+        // 中身は JPEG ではない。自前の解読器が開けば解読の失敗、Shell に頼めば Shell の答えになるので、
+        // どちらの道を通ったかが答えで分かる
+        std::fs::write(&src, b"not a jpeg").unwrap();
         let wide: Vec<u16> = src
             .as_os_str()
             .encode_wide()
@@ -5752,10 +5754,13 @@ mod tests {
         assert_eq!(rec.width, None);
         assert_eq!((rec.thumb_state, rec.thumb_path), (0, None));
 
-        // ユーザーがその場所を見たら（可視要求）通常どおり処理する
-        let outcome = process_one(&mut db, &thumbs, 320, id, true).unwrap();
-        assert_eq!(outcome, ThumbOutcome::Final);
-        assert_eq!(db.get_by_id(id).unwrap().unwrap().width, Some(640));
+        // 見えても開かない。絵は Shell に頼む（pictkura-dev #59）。この偽物には Shell も絵を出せない
+        match process_one(&mut db, &thumbs, 320, id, true) {
+            Ok(ThumbOutcome::CloudPending) => {}
+            Err(ThumbError::Io(e)) if e.to_string().contains("OSがクラウドにしか無い") => {
+            }
+            other => panic!("見えたタイルがファイルを開いた: {other:?}"),
+        }
     }
 
     #[test]
