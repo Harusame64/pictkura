@@ -88,7 +88,7 @@ export const th: Dict = {
         ["F", "เพิ่มหรือเอาออกจากรายการโปรด (★)"],
         ["I", "ข้อมูลไฟล์และการถ่าย (กล้อง เลนส์ รูรับแสง ความเร็วชัตเตอร์ ISO ทางยาวโฟกัส GPS)"],
         ["Space", "สไลด์โชว์ สำหรับวิดีโอคือเล่น / หยุดพัก"],
-        ["1 / 0", "1 สลับระหว่างขนาดจริง 100% ⇔ พอดีหน้าจอ 0 กลับไปพอดีหน้าจอเสมอ"],
+        ["1 / 0", "1 สลับระหว่างขนาดจริง 100% ⇔ พอดีหน้าจอ ส่วน 0 กลับไปพอดีหน้าจอเสมอ"],
         ["L", "เล่นวนวิดีโอ (ปิด → ทุกวิดีโอ → วิดีโอนี้)"],
         ["Shift+← / →", "วิดีโอ: ย้อนกลับหรือข้ามไป 5 วินาที"],
         ["↑ / ↓", "วิดีโอ: เพิ่มหรือลดระดับเสียง"],
@@ -130,7 +130,7 @@ export const th: Dict = {
   judgePick: "ปักธงแล้ว",
   judgeUnflag: "ยกเลิกการคัดแล้ว",
   viewerReject: "คัดทิ้ง (X)",
-  viewerRejected: "คัดทิ้ง",
+  viewerRejected: "คัดทิ้งไว้",
   favoriteMark: "รายการโปรด",
   viewerMutedHint: "ปิดเสียงอยู่ — คลิกเพื่อเปิดเสียง",
   rejectChip: (n: number) => `✕ ${num(n)}`,
@@ -139,8 +139,8 @@ export const th: Dict = {
   rejectGateNote: "กู้คืนได้จากถังรีไซเคิล (เมื่อกู้คืนแล้ว รูปจะกลับมาในรายการด้วย)",
   rejectGateRestore: "เก็บไว้",
   rejectGateBack: "ย้อนกลับ",
-  rejectGateDiscard: "ปิดโดยไม่ลบ",
-  rejectGateConfirm: (n: number) => `${num(n)} รูปไปยังถังรีไซเคิล`,
+  rejectGateDiscard: "ปิดโดยไม่ย้าย",
+  rejectGateConfirm: (n: number) => `ย้าย ${num(n)} รูปไปถังรีไซเคิล`,
   rejectGateTrashing: (done: number, total: number) =>
     `กำลังย้าย… (${num(done)} / ${num(total)})`,
   updateFound: (v: string) => `มีเวอร์ชันใหม่: ${v}`,
@@ -233,7 +233,7 @@ export const th: Dict = {
   bgScanning: "กำลังอัปเดตคลังภาพ…",
   bgThumbs: (n: number) => `กำลังอ่านรูปภาพ (เหลืออีก ${num(n)})`,
   bgScanningShort: "กำลังอัปเดต",
-  bgThumbsShort: (n: number) => `เหลืออีก ${num(n)}`,
+  bgThumbsShort: (n: number) => `เหลือ ${num(n)}`,
   cameraScanning: "กำลังอ่านข้อมูลกล้อง… ",
   indexIncompleteWarning:
     "⚠︎ การสร้างดัชนีการค้นหาถูกขัดจังหวะ — ผลการค้นหายังไม่ครบ (จะทำต่อเมื่อเริ่มแอปครั้งถัดไป)",
@@ -242,7 +242,7 @@ export const th: Dict = {
   rootMissingNotice: (name: string, count: number) =>
     `ไม่พบโฟลเดอร์ “${name}”${count > 0 ? ` (เปิด ${num(count)} รูปในนั้นไม่ได้)` : ""} ถ้าอยู่ในไดรฟ์ USB หรือการ์ด SD ให้เสียบไว้ แล้วคลิก “อ่านใหม่”`,
   rootsMissingNotice: (names: string, count: number) =>
-    `ไม่พบบางโฟลเดอร์: ${names}${count > 0 ? ` (เปิดไม่ได้ทั้งหมด ${num(count)} รูป)` : ""} ถ้าอยู่ในไดรฟ์ USB หรือการ์ด SD ให้เสียบไว้ แล้วคลิก “อ่านใหม่” โฟลเดอร์ที่ไม่ใช้แล้ว เอาออกจากคลังภาพได้ด้วยปุ่ม ✕ ในรายการด้านซ้าย (ไฟล์รูปภาพจะไม่ถูกลบ)`,
+    `ไม่พบบางโฟลเดอร์: ${names}${count > 0 ? ` (เปิดไม่ได้รวม ${num(count)} รูป)` : ""} ถ้าอยู่ในไดรฟ์ USB หรือการ์ด SD ให้เสียบไว้ แล้วคลิก “อ่านใหม่” โฟลเดอร์ที่ไม่ใช้แล้ว เอาออกจากคลังภาพได้ด้วยปุ่ม ✕ ในรายการด้านซ้าย (ไฟล์รูปภาพจะไม่ถูกลบ)`,
   rootRemoveFromLibrary: "เอาออกจากคลังภาพ",
   rootRemoveKeepsFiles: "เอาออกจากรายการของคลังภาพเท่านั้น ไฟล์รูปภาพจะไม่ถูกลบ",
   rootRemoveConfirm: (name: string) =>
@@ -270,9 +270,9 @@ export const th: Dict = {
   importFailed: (n: number) => ` ไม่สำเร็จ ${num(n)}`,
   importIncomplete: " ⚠︎ อ่านบางโฟลเดอร์ไม่ได้ (อย่าเพิ่งล้างการ์ด)",
   syncDone: (added: number, changed: number, removed: number) =>
-    `ใหม่ ${num(added)} เปลี่ยนแปลง ${num(changed)} ลบแล้ว ${num(removed)}`,
+    `เพิ่ม ${num(added)} เปลี่ยนแปลง ${num(changed)} เอาออก ${num(removed)}`,
   drivesReturnedScanned: (added: number, changed: number) =>
-    `อ่านโฟลเดอร์ในไดรฟ์ที่เสียบกลับเข้ามาใหม่แล้ว (ใหม่ ${num(added)} เปลี่ยนแปลง ${num(changed)})`,
+    `อ่านโฟลเดอร์ในไดรฟ์ที่เสียบกลับเข้ามาอีกครั้งแล้ว (เพิ่ม ${num(added)} เปลี่ยนแปลง ${num(changed)})`,
   pickSource: "เลือกโฟลเดอร์ที่จะนำเข้า (USB / DCIM)",
   pickDestination: "เลือกโฟลเดอร์ปลายทาง",
   wizardTitle: "นำเข้า",
@@ -305,13 +305,13 @@ export const th: Dict = {
   listLastSeparator: " ",
   andMore: (n: number) => `และอีก ${num(n)} รายการ`,
   emptyRootIsPackage:
-    "โฟลเดอร์คลังภาพโฟลเดอร์หนึ่งคือคลังของแอปรูปภาพ pictkura ไม่อ่านภายในคลังนั้น จึงไม่มีอะไรแสดงจากโฟลเดอร์นั้น เลือกโฟลเดอร์ที่มีรูปภาพ หรือนำเข้าจากการ์ด",
+    "หนึ่งในโฟลเดอร์คลังภาพที่ระบุไว้คือตัวคลังของแอป “รูปภาพ” เอง pictkura ไม่อ่านภายในคลังนั้น จึงไม่มีอะไรแสดงจากโฟลเดอร์นั้น เลือกโฟลเดอร์อื่นที่มีรูปภาพ หรือนำเข้าจากการ์ด",
   emptyPhotoLibrary:
-    "นอกจากคลังของแอปรูปภาพแล้ว ไม่พบสิ่งที่ pictkura ใช้ได้ ตามค่าเริ่มต้น pictkura ไม่อ่านภายในคลังของแอปรูปภาพ (ต้นฉบับส่วนใหญ่อยู่บน iCloud ไม่ได้อยู่ในเครื่องนี้) นำเข้าจากการ์ด หรือเลือกโฟลเดอร์ที่มีรูปภาพ",
+    "นอกจากคลังของแอป “รูปภาพ” แล้ว ไม่พบสิ่งที่ pictkura ใช้ได้ ตามค่าเริ่มต้น pictkura ไม่อ่านภายในคลังของแอป “รูปภาพ” (ต้นฉบับส่วนใหญ่อยู่บน iCloud ไม่ได้อยู่ในเครื่องนี้) นำเข้าจากการ์ด หรือเลือกโฟลเดอร์ที่มีรูปภาพ",
   emptyManagedLibrary:
-    "นอกจากคลังของแอปจัดการรูปภาพ (รูปภาพ iPhoto Aperture ฯลฯ) แล้ว ไม่พบสิ่งที่ pictkura ใช้ได้ pictkura ไม่อ่านภายในคลังเหล่านั้น (ถึงจะสร้างดัชนีไว้ การเปลี่ยนแปลงภายหลังก็จะไม่มาถึง และดัชนีจะล้าสมัย) นำเข้าจากการ์ด หรือเลือกโฟลเดอร์ที่มีรูปภาพ",
+    "นอกจากคลังของแอปจัดการรูปภาพ (แอป “รูปภาพ”, iPhoto, Aperture ฯลฯ) แล้ว ไม่พบสิ่งที่ pictkura ใช้ได้ pictkura ไม่อ่านภายในคลังเหล่านั้น (ถึงจะสร้างดัชนีไว้ การเปลี่ยนแปลงภายหลังก็จะไม่มาถึง และดัชนีจะล้าสมัย) นำเข้าจากการ์ด หรือเลือกโฟลเดอร์ที่มีรูปภาพ",
   emptyRootIsManagedLibrary:
-    "โฟลเดอร์คลังภาพโฟลเดอร์หนึ่งคือคลังของแอปจัดการรูปภาพ (รูปภาพ iPhoto Aperture ฯลฯ) pictkura ไม่อ่านภายในคลังนั้น จึงไม่มีอะไรแสดงจากโฟลเดอร์นั้น เลือกโฟลเดอร์ที่มีรูปภาพ หรือนำเข้าจากการ์ด",
+    "หนึ่งในโฟลเดอร์คลังภาพที่ระบุไว้คือตัวคลังของแอปจัดการรูปภาพเอง (แอป “รูปภาพ”, iPhoto, Aperture ฯลฯ) pictkura ไม่อ่านภายในคลังนั้น จึงไม่มีอะไรแสดงจากโฟลเดอร์นั้น เลือกโฟลเดอร์อื่นที่มีรูปภาพ หรือนำเข้าจากการ์ด",
   emptyAllExcluded: (names: string) =>
     `ทุกอย่างที่พบถูกข้ามตามการตั้งค่าการยกเว้น (เช่น ${names}) เปลี่ยนได้ในไฟล์ pictkura.toml ในโฟลเดอร์การตั้งค่า`,
   emptyNothingHere:
@@ -329,7 +329,7 @@ export const th: Dict = {
   wizardUnreadable: "อ่านโฟลเดอร์ไม่ได้ (อาจถูกถอดออกแล้ว)",
   wizardCounting: "กำลังโหลด…",
   wizardSelectAll: "เลือกทั้งหมด",
-  wizardSelectNew: "เลือกเฉพาะที่ยังไม่นำเข้า",
+  wizardSelectNew: "เลือกที่ยังไม่นำเข้า",
   wizardClearSelection: "เลิกเลือก",
   wizardSelected: (n: number) => `เลือกแล้ว ${num(n)}`,
   wizardImportedBadge: "✓",
@@ -340,14 +340,14 @@ export const th: Dict = {
   wizardDestination: "ปลายทาง",
   wizardChangeDestination: "เปลี่ยน",
   wizardStructure: "การจัดโฟลเดอร์",
-  wizardImportButton: (n: number) => `นำเข้า ${num(n)} รายการ`,
+  wizardImportButton: (n: number) => `นำเข้า ${num(n)} รูป`,
   wizardImportAll: "นำเข้าทั้งโฟลเดอร์ (รวมโฟลเดอร์ย่อย)",
   wizardImportAllShort: "ทั้งโฟลเดอร์",
   wizardDeep: "รวมโฟลเดอร์ย่อย",
   wizardDeepHint: "ค้นหาทั่วทั้งสื่อ ไม่ต้องรู้ว่ารูปอยู่ที่ใด",
   wizardScanning: "กำลังค้นหาในสื่อ…",
   wizardTruncated: (n: number) =>
-    `มีมากเกินไป จึงแสดงเพียง ${num(n)} รายการแรก ถ้าจะนำเข้าทั้งหมด ให้ใช้ “ทั้งโฟลเดอร์”`,
+    `มีมากเกินไป จึงแสดงเพียง ${num(n)} รูปแรก ถ้าจะนำเข้าทั้งหมด ให้ใช้ “ทั้งโฟลเดอร์”`,
   wizardScanIncomplete: "⚠︎ อ่านบางโฟลเดอร์ไม่ได้ (อาจมีรูปที่ตกหล่น)",
   decoderHeifNotice: (n: number) =>
     `⚠︎ สร้างภาพขนาดย่อของรูป HEIC/HEIF ${num(n)} รูปในสภาพแวดล้อมนี้ไม่ได้ (เปิดดูก็ไม่แสดง) นอกจาก “ส่วนขยายรูปภาพ HEIF” ที่ไม่มีค่าใช้จ่าย การถอดรหัสพิกเซลยังต้องใช้ “ส่วนขยายวิดีโอ HEVC” แบบเสียเงินด้วย`,
@@ -367,7 +367,7 @@ export const th: Dict = {
   wizardEtaMinutes: (n: number) => `เหลืออีกประมาณ ${num(n)} นาที`,
   wizardEtaCalculating: "กำลังประมาณเวลาที่เหลือ…",
   wizardCapped: (n: number) => `${num(n)}+`,
-  wizardMoreFiles: (n: number) => `อีก ${num(n)} รายการ (เลื่อนเพื่อแสดง)`,
+  wizardMoreFiles: (n: number) => `อีก ${num(n)} รูป (เลื่อนเพื่อแสดง)`,
   menuOpen: "เปิด",
   menuOpenWith: (name: string) => `เปิดด้วย ${name}`,
   menuOpenWithOther: "เปิดด้วยแอปอื่น…",
@@ -381,17 +381,17 @@ export const th: Dict = {
   menuPrint: "พิมพ์…",
   printTitle: "พิมพ์",
   printFitContain: "พอดีกับกระดาษ",
-  printFitContainHint: "เห็นรูปทั้งหมด ถ้าสัดส่วนของรูปกับกระดาษต่างกัน จะเหลือขอบ",
-  printFitCover: "เต็มกระดาษโดยตัดขอบ",
-  printFitCoverHint: "ไม่มีขอบ แต่ส่วนของรูปที่เกินกระดาษจะถูกตัดออก",
+  printFitContainHint: "เห็นรูปทั้งหมด ถ้าสัดส่วนของรูปกับกระดาษต่างกัน จะเหลือพื้นที่ว่าง",
+  printFitCover: "ครอบตัดให้เต็ม",
+  printFitCoverHint: "ไม่มีพื้นที่ว่าง แต่ส่วนของรูปที่เกินกระดาษจะถูกตัดออก",
   printFitStretch: "เต็มกระดาษโดยยืด (ไม่รักษาสัดส่วน)",
-  printFitStretchHint: "ไม่มีขอบและไม่ตัด แต่รูปจะถูกยืดในแนวตั้งหรือแนวนอน",
+  printFitStretchHint: "ไม่มีพื้นที่ว่างและไม่ตัด แต่รูปจะถูกยืดในแนวตั้งหรือแนวนอน",
   printBorderless: "ถ้าจะพิมพ์แบบไร้ขอบ ให้เลือกขนาดกระดาษแบบไร้ขอบในหน้าต่างพิมพ์ถัดไป",
   printGo: "พิมพ์…",
   printPreparing: "กำลังเตรียมพิมพ์…",
   printSheetTitle: (n: number) => `พิมพ์ ${num(n)} รูป`,
   printPerPage: "จำนวนรูปต่อหน้า",
-  printCaptions: "ชื่อไฟล์และวันที่ถ่าย",
+  printCaptions: "ใส่ชื่อไฟล์และวันที่ถ่าย",
   printTooMany: (max: number) =>
     `ด้วยจำนวนรูปต่อหน้าแบบนี้ พิมพ์ได้ครั้งละไม่เกิน ${num(max)} รูป เพิ่มจำนวนรูปต่อหน้า หรือเลือกรูปให้น้อยลง`,
   printPreparingN: (done: number, total: number) => `กำลังเตรียมพิมพ์… ${num(done)}/${num(total)}`,
@@ -419,7 +419,7 @@ export const th: Dict = {
     n === 1 ? "ต้องการย้ายรูปนี้ไปยังถังรีไซเคิลหรือไม่" : `ต้องการย้าย ${num(n)} รูปไปยังถังรีไซเคิลหรือไม่`,
   deleted: (n: number) => `ย้าย ${num(n)} รูปไปยังถังรีไซเคิลแล้ว`,
   deletedSomeLeft: (n: number, left: number) =>
-    `ย้าย ${num(n)} รูปไปยังถังรีไซเคิลแล้ว (ไม่พบ ${num(left)} รูป จึงยังอยู่ที่เดิม)`,
+    `ย้าย ${num(n)} รูปไปยังถังรีไซเคิลแล้ว (ไม่พบ ${num(left)} รูป จึงคงไว้ตามเดิม)`,
   deletedMissing: (n: number, missing: number) =>
     `ย้าย ${num(n)} รูปไปยังถังรีไซเคิลแล้ว (${num(missing)} รูปไม่อยู่ในคลังภาพแล้ว จึงไม่ได้ย้าย)`,
   selectItem: "เลือก",
@@ -429,7 +429,7 @@ export const th: Dict = {
   selectDay: "เลือกทั้งวัน",
   bulkFavoriteOn: "เพิ่มในรายการโปรด",
   bulkFavoriteOff: "เอาออกจากรายการโปรด",
-  bulkDelete: "ไปยังถังรีไซเคิล",
+  bulkDelete: "ย้ายไปยังถังรีไซเคิล",
   bulkCopy: "คัดลอกไปยังโฟลเดอร์",
   bulkMove: "ย้ายไปยังโฟลเดอร์",
   bulkViewer: "ดูรูปที่เลือก",
@@ -452,7 +452,7 @@ export const th: Dict = {
     if (skipped > 0) parts.push(`มีอยู่แล้ว ${num(skipped)} รูป`);
     if (failed > 0) parts.push(`ไม่สำเร็จ ${num(failed)} รูป`);
     if (missing > 0) parts.push(`${num(missing)} รูปไม่อยู่ในคลังภาพแล้ว จึงไม่ได้ส่งออก`);
-    return parts.join(" ");
+    return parts.join(" · ");
   },
   moving: (done: number, total: number, name: string) =>
     `กำลังย้าย… ${num(done)}/${num(total)} ${name}`,
@@ -463,7 +463,7 @@ export const th: Dict = {
     if (failed > 0) parts.push(`ย้าย ${num(failed)} รูปไม่ได้ จึงยังอยู่ที่เดิม`);
     if (leftBehind > 0) parts.push(`คัดลอก ${num(leftBehind)} รูปไปยังปลายทางแล้ว แต่ลบต้นฉบับไม่ได้`);
     if (missing > 0) parts.push(`${num(missing)} รูปไม่อยู่ในคลังภาพแล้ว จึงไม่ได้ย้าย`);
-    return parts.join(" ");
+    return parts.join(" · ");
   },
   bulkPickOn: "ปักธง",
   bulkPickOff: "เอาธงออก",
@@ -482,12 +482,12 @@ export const th: Dict = {
   settingsFlatExample: "IMG_0001.JPG (ไม่มีโฟลเดอร์ย่อย)",
   settingsCustomPattern: "กำหนดเอง",
   settingsCustomPatternNote:
-    "{year} {month} {day} จะถูกแทนด้วยวันที่ (ปีเป็นคริสต์ศักราช) / จะสร้างโฟลเดอร์ย่อย อักขระที่ใช้ไม่ได้และการขึ้นไปยังโฟลเดอร์แม่ (..) จะถูกตัดออกโดยอัตโนมัติ",
+    "{year} {month} {day} จะถูกแทนด้วยวันที่ (ปีเป็นคริสต์ศักราช) ใช้ / เพื่อสร้างโฟลเดอร์ย่อย อักขระที่ใช้ไม่ได้และการขึ้นไปยังโฟลเดอร์แม่ (..) จะถูกตัดออกโดยอัตโนมัติ",
   settingsCustomPatternResult: "โฟลเดอร์ที่จะได้",
   settingsGrid: "รายการ",
   settingsStackRawJpegToggle: "รวมคู่ RAW+JPEG เป็นช่องเดียว",
   settingsStackRawJpegNote:
-    "RAW และ JPEG ที่มีชื่อเดียวกันในโฟลเดอร์เดียวกัน จะแสดงในรายการเป็นช่องเดียวด้วย JPEG ในรายการ ★ ⚑ การลบ และการเลือก มีผลกับทั้งสองไฟล์ของคู่ ไฟล์ไหนจะแสดงเมื่อดูแบบเต็ม เลือกได้ที่ “ดูรูปแบบเต็ม”",
+    "RAW และ JPEG ที่มีชื่อเดียวกันในโฟลเดอร์เดียวกัน จะแสดงในรายการเป็นช่องเดียวด้วย JPEG การติด ★, ⚑, การลบ และการเลือกในรายการ จะมีผลกับทั้งสองไฟล์ของคู่ ไฟล์ไหนจะแสดงเมื่อดูแบบเต็ม เลือกได้ที่ “ดูรูปแบบเต็ม”",
   stackRawChipTitle: (files: number) => `RAW และ JPEG ในช่องเดียว (${num(files)} ไฟล์)`,
   settingsStackBurstsToggle: "รวมภาพถ่ายต่อเนื่องเป็นช่องเดียว",
   settingsStackBurstsNote:
@@ -506,21 +506,21 @@ export const th: Dict = {
     "อยู่ในไดรฟ์เดียวกับปลายทางการนำเข้า เลือกตำแหน่งที่การสำรองข้อมูลอื่น (NAS, Amazon Photos ฯลฯ) ไม่ได้เฝ้าดูอยู่",
   settingsGoogleFoldersNote:
     "โฟลเดอร์ขาออกที่ pictkura เคยวางรูปไว้ (ไดรฟ์ละหนึ่งโฟลเดอร์) หากใช้ Google Photos: เพิ่มทุกโฟลเดอร์ที่ใช้ด้วย “สำรองข้อมูลโฟลเดอร์”",
-  settingsGoogleVideo: "รวมวิดีโอด้วย",
+  settingsGoogleVideo: "วางวิดีโอด้วย",
   settingsGoogleRawOnly: "รูปที่ถ่ายเป็น RAW อย่างเดียว",
   googleRawOnlyNone: "ไม่วาง",
   googleRawOnlyEmbedded: "วาง JPEG ที่ฝังอยู่",
   settingsGoogleRawOnlyNote:
     "วิธีจัดการไฟล์ RAW ที่ถ่ายโดยไม่มี JPEG “JPEG ที่ฝังอยู่” คือดึงภาพตัวอย่างที่กล้องบันทึกไว้ในไฟล์ RAW ออกมา แล้ววางในโฟลเดอร์พร้อมวันที่ถ่าย JPEG ที่ดึงออกมาเป็นไฟล์แยก จึงใช้พื้นที่ดิสก์",
-  settingsGoogleOneDrive: "รวมรูปใน OneDrive ด้วย",
+  settingsGoogleOneDrive: "วางรูปที่อยู่ใน OneDrive ด้วย",
   settingsGoogleOneDriveNote: "ถ้าวางไว้ OneDrive จะทำให้รูปเหล่านี้เป็น “ออนไลน์เท่านั้น” ไม่ได้อีก",
   settingsGoogleAfterNote:
     "ถ้าย้ายรูปไปยังถังรีไซเคิลใน pictkura รูปจะออกจากโฟลเดอร์ขาออกด้วย หากใช้ Google Photos: รูปจะไม่ถูกลบจาก Google Photos การอัปโหลดทำโดยเว็บไซต์ Google Photos (photos.google.com) จึงคืบหน้าเฉพาะขณะเปิดหน้านั้นในเบราว์เซอร์",
   pickGoogleFolder: "เลือกโฟลเดอร์ขาออก",
-  importGoogle: (n: number) => ` · ไปยังโฟลเดอร์ขาออก ${num(n)}`,
+  importGoogle: (n: number) => ` · วางในโฟลเดอร์ขาออก ${num(n)}`,
   importGoogleFailed: (n: number) => `วาง ${num(n)} รายการในโฟลเดอร์ขาออกไม่ได้ (ดูบันทึก)`,
   importGoogleError: (why: string) => `วางในโฟลเดอร์ขาออกไม่ได้: ${why}`,
-  bulkSendGoogle: "ไปยังโฟลเดอร์ขาออก",
+  bulkSendGoogle: "วางในโฟลเดอร์ขาออก",
   bulkRemoveGoogle: "เอาออกจากโฟลเดอร์ขาออก",
   calendarSendMonth: "วางเดือนนี้ในโฟลเดอร์ขาออก",
   /** 年は数ではなく名前（`year()` が仏暦で書いて渡す）——文字列で受ける */
@@ -535,7 +535,7 @@ export const th: Dict = {
     return `จะวางในโฟลเดอร์ขาออก: ${items.join(" และ ")}`;
   },
   googleSendLeftOut: (n: number) =>
-    `ในรายการที่เลือก ${num(n)} รายการจะไม่ถูกวาง (ไฟล์ RAW ของคู่ RAW+JPEG ไฟล์ใน OneDrive ฯลฯ)`,
+    `จากที่เลือกไว้ จะไม่วาง ${num(n)} รายการ (ไฟล์ RAW ของคู่ RAW+JPEG, ไฟล์ใน OneDrive ฯลฯ)`,
   googleSendFolders: (list: string) => `ปลายทาง: ${list}`,
   googleSendNewFolder: (path: string) => `จะสร้างโฟลเดอร์ใหม่: ${path}`,
   googleSendGoogleNote:
@@ -543,19 +543,19 @@ export const th: Dict = {
   googleSendGoogleNoteNew:
     "หากใช้ Google Photos: เพิ่มโฟลเดอร์ใหม่ทุกโฟลเดอร์ด้วย “สำรองข้อมูลโฟลเดอร์” ใน Google Photos การอัปโหลดทำโดยเว็บไซต์ Google Photos (photos.google.com) จึงทยอยคืบหน้าขณะเปิดหน้านั้นในเบราว์เซอร์",
   googleFolderCreated: (path: string) =>
-    `สร้างโฟลเดอร์ใหม่แล้ว: ${path} หากใช้ Google Photos: เพิ่มโฟลเดอร์นี้ด้วย “สำรองข้อมูลโฟลเดอร์” ด้วย`,
+    `สร้างโฟลเดอร์ใหม่แล้ว: ${path} หากใช้ Google Photos: เพิ่มโฟลเดอร์นี้ใน “สำรองข้อมูลโฟลเดอร์” ด้วย`,
   googleSendNothing: "ไม่มีอะไรที่จะวาง",
   googleSendConfirmOk: "วาง",
   googleSent: (total: number, already: number) =>
-    `วาง ${num(total)} รายการในโฟลเดอร์ขาออกแล้ว${already > 0 ? ` (มีอยู่แล้ว ${num(already)} รายการ)` : ""}`,
+    `วาง ${num(total)} รายการในโฟลเดอร์ขาออกแล้ว${already > 0 ? ` (ในจำนวนนี้มีอยู่แล้ว ${num(already)} รายการ)` : ""}`,
   googleSentCloudOnly: (n: number) =>
     `${num(n)} รายการอยู่บนคลาวด์เท่านั้น จึงวางไม่ได้ ดาวน์โหลดมาไว้ในเครื่องก่อน แล้วส่งอีกครั้ง`,
   googleRemoved: (n: number) => `เอา ${num(n)} รายการออกจากโฟลเดอร์ขาออกแล้ว`,
   googleRemoveFailed: (n: number) =>
     `ตอนนี้เอา ${num(n)} รายการออกไม่ได้ (เช่น ไม่ได้เสียบไดรฟ์) pictkura จะลองอีกครั้งเมื่อเริ่มแอปครั้งถัดไป`,
   googleSentLeftOut: (n: number) =>
-    `ไม่ได้วาง ${num(n)} รายการ (ไฟล์ RAW ของคู่ RAW+JPEG ไฟล์ใน OneDrive ฯลฯ)`,
-  burstGapOption: (seconds: number) => `ภายใน ${num(seconds)} วินาที`,
+    `ไม่ได้วาง ${num(n)} รายการ (ไฟล์ RAW ของคู่ RAW+JPEG, ไฟล์ใน OneDrive ฯลฯ)`,
+  burstGapOption: (seconds: number) => `${num(seconds)} วินาที`,
   burstChip: (frames: number) => `▤ ต่อเนื่อง ${num(frames)}`,
   burstChipShort: (frames: number) => `▤ ${num(frames)}`,
   spreadStack: "กางออกเพื่อดูทีละรูป",
@@ -567,7 +567,7 @@ export const th: Dict = {
   settingsViewer: "ดูรูปแบบเต็ม",
   settingsAutoAdvanceToggle: "ไปยังรูปถัดไปหลังกด P / U",
   settingsAutoAdvanceNote:
-    "ขณะดูแบบเต็ม P จะปักธง ⚑ ให้รูป (คนละชั้นกับรายการโปรด ★) U จะเอาออก ถ้าเปิดไว้ จะไปยังรูปถัดไปทันที คัดรูปได้ด้วยการกดแป้นเดียวต่อรูป ถ้าปิดไว้ จะอยู่ที่รูปเดิม",
+    "ขณะดูแบบเต็ม P จะปักธง ⚑ ให้รูป (แยกจากรายการโปรด ★) U จะเอาออก ถ้าเปิดไว้ จะไปยังรูปถัดไปทันที คัดรูปได้ด้วยการกดแป้นเดียวต่อรูป ถ้าปิดไว้ จะอยู่ที่รูปเดิม",
   settingsPairView: "ส่วนใดของคู่ RAW+JPEG ที่จะแสดง",
   pairViewJpeg: "JPEG เท่านั้น",
   pairViewRaw: "RAW เท่านั้น",
@@ -579,7 +579,7 @@ export const th: Dict = {
   settingsSlideshowTransition: "การเปลี่ยนภาพของสไลด์โชว์",
   transitionNone: "ไม่มี",
   transitionSlide: "เลื่อน",
-  transitionFade: "จางเข้าจางออก",
+  transitionFade: "จาง",
   settingsTransitionNote:
     "วิธีที่การดูแบบเต็มเปลี่ยนไปรูปถัดไป (แป้นลูกศร ปุ่มเลื่อน แถบด้านล่าง การไปต่อหลังคัดรูป) และวิธีที่สไลด์โชว์เปลี่ยนภาพ การเลื่อนจะไปตามทิศทางที่เลื่อน ถ้าเปิดการลดการเคลื่อนไหวในระบบไว้ รูปจะเปลี่ยนโดยไม่มีภาพเคลื่อนไหว ไม่ว่าจะเลือกอะไรที่นี่",
   settingsAutoplay: "เมื่อเสียบไดรฟ์ USB หรือการ์ด SD",
@@ -590,13 +590,13 @@ export const th: Dict = {
   settingsHardwareAccelerationToggle: "ใช้การเร่งความเร็วกราฟิก",
   bgAutoThumbs: (n: number) => `กำลังสร้างภาพขนาดย่ออัตโนมัติ (เหลืออีก ${num(n)})`,
   bgAutoThumbsShort: (n: number) => `ภาพขนาดย่อ: เหลืออีก ${num(n)}`,
-  bgAutoThumbsPaused: (n: number) => `หยุดสร้างภาพขนาดย่อชั่วคราว (เหลืออีก ${num(n)})`,
-  bgAutoThumbsPausedShort: (n: number) => `หยุดชั่วคราว: เหลืออีก ${num(n)}`,
+  bgAutoThumbsPaused: (n: number) => `หยุดพักการสร้างภาพขนาดย่ออยู่ (เหลืออีก ${num(n)})`,
+  bgAutoThumbsPausedShort: (n: number) => `หยุดพัก: เหลืออีก ${num(n)}`,
   autoThumbsHeading: "กำลังสร้างภาพขนาดย่ออัตโนมัติ",
-  autoThumbsPausedHeading: "หยุดสร้างภาพขนาดย่อชั่วคราว",
+  autoThumbsPausedHeading: "หยุดพักการสร้างภาพขนาดย่ออยู่",
   autoThumbsBody: (n: number) =>
     `เหลืออีก ${num(n)} รูป ทำให้รูปแสดงได้ลื่นแม้จะเลื่อนเส้นเวลาเร็วๆ รูปที่อยู่บนคลาวด์เท่านั้นจะไม่ถูกสร้างภาพขนาดย่อ`,
-  autoThumbsPause: "หยุดชั่วคราว",
+  autoThumbsPause: "หยุดพัก",
   autoThumbsResume: "ทำต่อ",
   autoThumbsOpenSettings: "เปิดการตั้งค่า",
   settingsThumbnails: "ภาพขนาดย่อ",
@@ -631,7 +631,7 @@ export const th: Dict = {
   settingsHardwareAccelerationNote:
     "โดยปกติให้เปิดไว้ ถ้ามีบางอย่างแสดงผิดบนหน้าจอ ลองปิดดูได้ เมื่อปิด การเล่นวิดีโอจะใช้ CPU มากขึ้น การเปลี่ยนจะมีผลเมื่อเริ่ม pictkura ครั้งถัดไป",
   settingsImportWaitingFrom: (path: string) =>
-    `มีการนำเข้ารออยู่จาก: ${path} จะเปิดเมื่อปิดการตั้งค่า`,
+    `มีการนำเข้าจาก ${path} รออยู่ จะเปิดเมื่อปิดการตั้งค่า`,
   settingsImportWaiting: "มีการนำเข้ารออยู่ จะเปิดเมื่อปิดการตั้งค่า",
   settingsImportWaitingOpen: "ปิดแล้วนำเข้า",
   settingsAbout: "เกี่ยวกับ",
@@ -640,10 +640,10 @@ export const th: Dict = {
   settingsOssLicenses: "โอเพนซอร์สที่ใช้",
   settingsDocNotBundled: "(ไม่ได้แนบมาเมื่อรันแบบพัฒนา)",
   settingsLog: "เปิดบันทึก",
-  settingsLogNone: "(ยังไม่มีรายการ)",
+  settingsLogNone: "(ยังไม่มีรายการบันทึก)",
   settingsOpenFailed: "เปิดไม่ได้",
   settingsLogNote:
-    "เขียนเพียงหนึ่งบรรทัดเมื่อเกิดข้อผิดพลาด และเก็บไว้ในเครื่องนี้เท่านั้น ไม่ส่งไปที่ใด",
+    "เขียนทีละหนึ่งบรรทัดเฉพาะเมื่อเกิดข้อผิดพลาด และเก็บไว้ในเครื่องนี้เท่านั้น ไม่ส่งไปที่ใด",
   settingsLanguage: "ภาษา",
   settingsLanguageSystem: "ตามระบบ",
   settingsLanguageNote:
@@ -658,7 +658,7 @@ export const th: Dict = {
   settingsEditorsNote: "แอปที่เลือกจาก “เปิดด้วยแอปอื่น…”",
   settingsForgetEditor: "เอาออกจากรายการ",
   calendarEmpty: "ไม่มีรูปภาพ",
-  filterEmptyTitle: (conds: string) => `ไม่มีรูปที่ตรงกับ ${conds}`,
+  filterEmptyTitle: (conds: string) => `ไม่มีรูปที่ตรงกับตัวกรองนี้: ${conds}`,
   filterEmptyMessage: "ล้างการค้นหาหรือตัวกรองที่เลือกไว้ด้านซ้าย แล้วรูปอื่นจะแสดงด้วย",
   filterEmptyStillIndexing: "การนำเข้าหรือการสร้างดัชนียังไม่เสร็จ อาจมีรูปเพิ่มขึ้นในภายหลัง",
   filterCondQuery: (q: string) => `การค้นหา “${q}”`,
@@ -676,15 +676,15 @@ export const th: Dict = {
   errAppGone: "แอปนี้ไม่อยู่ในตัวเลือกการเปิดของรูปนี้แล้ว ลองอีกครั้ง",
   errOpenWith: "เปิดด้วยแอปนี้ไม่ได้",
   errRotateNoOrientation: "รูปนี้ไม่มีข้อมูลทิศทาง จึงหมุนไม่ได้",
-  errRotateXmp: "ข้อมูลทิศทางที่โปรแกรมแต่งรูปใช้ (XMP) ไม่ตรงกัน จึงหมุนรูปไม่ได้",
+  errRotateXmp: "ขัดแย้งกับข้อมูลทิศทางที่แอปแต่งรูปใช้ (XMP) จึงหมุนรูปไม่ได้",
   errRotateCloudOnly: "รูปนี้อยู่บนคลาวด์เท่านั้น จึงหมุนไม่ได้ ดาวน์โหลดก่อนแล้วลองอีกครั้ง",
-  errRotateCameraCard: "รูปในการ์ดของกล้องคงไว้ตามเดิมในฐานะต้นทางการนำเข้า จึงหมุนไม่ได้ นำเข้าก่อนแล้วจึงหมุน",
+  errRotateCameraCard: "รูปในการ์ดของกล้องถูกป้องกันไม่ให้แก้ไขในฐานะต้นทางการนำเข้า จึงหมุนไม่ได้ นำเข้าก่อนแล้วจึงหมุน",
   errRotateNotReady: "กำลังอ่านข้อมูลของรูป รอสักครู่แล้วลองอีกครั้ง",
   errRotateChanged: "ไฟล์ถูกเปลี่ยนจากที่อื่นระหว่างหมุน ลองอีกครั้ง",
   errRotateBusy: "กำลังตรวจสอบโฟลเดอร์ รอสักครู่แล้วลองอีกครั้ง",
   errRotateWrite: "เขียนไฟล์ไม่ได้ จึงไม่ได้หมุน ตรวจสอบว่าไม่ได้เปิดอยู่ในแอปอื่น และไม่ได้เป็นแบบอ่านอย่างเดียว",
-  errRotateLeftChanged: "เกิดข้อผิดพลาดหลังเขียนใหม่ และกู้คืนไม่ได้ รูปจึงอาจยังหมุนอยู่ ดูรายละเอียดในบันทึก",
-  errRotateCannotRestore: "รูปนี้กลับไปเป็นทิศทางก่อนที่ pictkura หมุนไม่ได้แล้ว เช่น เพราะแอปอื่นแก้ไขไป",
+  errRotateLeftChanged: "เกิดข้อผิดพลาดหลังเขียนไฟล์ใหม่และเปลี่ยนกลับตามเดิมไม่ได้ รูปจึงอาจอยู่ในทิศทางที่หมุนไปแล้ว ดูรายละเอียดในบันทึก",
+  errRotateCannotRestore: "ไม่อาจเปลี่ยนรูปนี้กลับเป็นทิศทางก่อนที่ pictkura จะหมุนได้แล้ว เช่น เพราะแอปอื่นแก้ไขไป",
   errDb: "อ่านหรือเขียนดัชนีไม่ได้",
   errConfigIo: "อ่านหรือเขียนไฟล์การตั้งค่าไม่ได้",
   errConfigFormat: "อ่านเนื้อหาของไฟล์การตั้งค่าไม่ได้",
@@ -693,7 +693,7 @@ export const th: Dict = {
     "เพิ่มคลังที่แอปอื่นจัดการเป็นโฟลเดอร์ไม่ได้ (ข้างในเป็นไฟล์ภายในของแอปนั้น)",
   errDestManaged:
     "ใช้คลังที่แอปอื่นจัดการเป็นปลายทางไม่ได้ (ข้างในเป็นไฟล์ภายในของแอปนั้น)",
-  errNoImageToExtract: "ดึงภาพจากไฟล์นี้ไม่ได้",
+  errNoImageToExtract: "ไม่มีภาพที่ดึงออกมาได้ในไฟล์นี้",
   errSourceUnreadable: "อ่านโฟลเดอร์ต้นทางไม่ได้",
   errSourceManaged:
     "นำเข้าจากภายในคลังที่แอปอื่นจัดการไม่ได้ เอานามสกุล (.photoslibrary ฯลฯ) ออกจากชื่อโฟลเดอร์ แล้วเลือกอีกครั้ง",
@@ -706,7 +706,7 @@ export const th: Dict = {
   errTrashUnreachable: "ไม่พบไดรฟ์หรือโฟลเดอร์ จึงย้ายไปยังถังรีไซเคิลไม่ได้",
   errTrashPartly: (n: number) =>
     `ย้าย ${num(n)} รูปไปยังถังรีไซเคิลแล้ว ที่เหลือย้ายไม่ได้`,
-  errNoLogYet: "ยังไม่มีรายการ",
+  errNoLogYet: "ยังไม่มีรายการบันทึก",
   errOutgoingFolderMissing:
     "ไม่พบโฟลเดอร์ขาออก จะถูกสร้างเมื่อเปิดการวางในโฟลเดอร์ขาออก (ถ้าเปิดอยู่แล้ว ให้ปิดแล้วเปิดใหม่)",
   errOpenOutgoingFailed:
