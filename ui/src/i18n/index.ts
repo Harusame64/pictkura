@@ -451,8 +451,8 @@ export const firstWeekday: number = (() => {
   // `en-GB` と同じ粗さで、**地域の表を持ち込まない**というこの節の方針のほうを優先する
   // （直すなら「どの地域が日曜か」をCLDRから写すことになり、写した時点で古びる）
   const tag = formatLocale.toLowerCase();
-  // ヘブライ語も日曜（話されているのはほぼイスラエルで、週は日曜に始まる）
-  return tag.startsWith("ja") || tag.startsWith("en") || tag.startsWith("zh-hant") || tag.startsWith("he")
+  // ヘブライ語も日曜（話されているのはほぼイスラエルで、週は日曜に始まる）。タイも日曜（CLDR）
+  return tag.startsWith("ja") || tag.startsWith("en") || tag.startsWith("zh-hant") || tag.startsWith("he") || tag.startsWith("th")
     ? 0
     : 1;
 })();

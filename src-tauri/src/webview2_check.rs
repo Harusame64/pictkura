@@ -242,8 +242,11 @@ mod tests {
             let n = notice_for(code);
             assert!(n.text.contains("WebView2"), "{code}");
             assert!(
-                // アラビア語の疑問符は `؟`
-                n.text.contains('?') || n.text.contains('？') || n.text.contains('؟'),
+                // アラビア語の疑問符は `؟`。タイ語は疑問符を打たず、`หรือไม่`（〜か否か）で訊く
+                n.text.contains('?')
+                    || n.text.contains('？')
+                    || n.text.contains('؟')
+                    || n.text.contains("หรือไม่"),
                 "{code} は訊いていない"
             );
             assert!(

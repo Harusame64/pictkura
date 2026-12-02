@@ -461,12 +461,12 @@ static HU: MenuText = MenuText {
 };
 
 static TH: MenuText = MenuText {
-    about: "เกี่ยวกับ%[tt]@",
+    about: "เกี่ยวกับ%@",
     settings: "การตั้งค่า…",
     services: "บริการ",
-    hide: "ซ่อน%[tt]@",
+    hide: "ซ่อน%@",
     hide_others: "ซ่อนอื่นๆ",
-    quit: "ออกจาก%[tt]@",
+    quit: "ออกจาก%@",
     file: "ไฟล์",
     close_window: "ปิดหน้าต่าง",
     edit: "แก้ไข",
@@ -722,6 +722,18 @@ mod tests {
     fn the_provisional_guess_is_the_shared_rule() {
         assert_eq!(provisional(&["zh-TW".into()]), "zh-hant");
         assert_eq!(provisional(&["pl-PL".into()]), "en");
+    }
+
+    /// **アプリ名の入る3つは、どの言語も素の `%@` を持つ**——`with_name` は `%@` しか差し替えないので、
+    /// Apple の `%[tt]@`（タイ語の文法の印）のような綴りが残ると、メニューに印がそのまま出る（ゲート2）
+    #[test]
+    fn every_language_names_the_app_with_a_plain_placeholder() {
+        for (code, t) in TEXTS {
+            for s in [t.about, t.hide, t.quit] {
+                assert!(s.contains("%@"), "{code}: {s}");
+                assert!(!s.replace("%@", "").contains('%'), "{code}: {s}");
+            }
+        }
     }
 
     /// 知らないコードは英語へ倒す（画面から来ることは無いが、倒す先を決めておく）

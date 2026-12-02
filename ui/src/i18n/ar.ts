@@ -48,7 +48,7 @@
  */
 import { isolate } from "../direction.ts";
 import { folderExample } from "./folderExample.ts";
-import { arabic, num, year } from "./plural.ts";
+import { arabic, num } from "./plural.ts";
 import type { Dict } from "./ja.ts";
 
 /**
@@ -582,7 +582,7 @@ export const ar: Dict = {
   bulkSendGoogle: "إضافة إلى مجلد الإرسال",
   bulkRemoveGoogle: "إزالة من مجلد الإرسال",
   calendarSendMonth: "إضافة هذا الشهر إلى مجلد الإرسال",
-  calendarSendYear: (y: string) => `إضافة عام ${year(y)} كله إلى مجلد الإرسال`,
+  calendarSendYear: (y: string) => `إضافة عام ${y} كله إلى مجلد الإرسال`,
   googleSendSummary: (photoCount: number, videoCount: number, rawOnly: number, size: string) => {
     const parts: string[] = [];
     if (photoCount > 0) parts.push(photos(photoCount, false));

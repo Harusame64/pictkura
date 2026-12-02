@@ -351,7 +351,6 @@ fn tokenize(input: &str) -> Vec<String> {
 const MIN_YEAR: i64 = 1800;
 const MAX_YEAR: i64 = 9999;
 
-/// 「何にも当たらない範囲」を作るための番兵（`day_from > day_to`）。
 /// **仏暦の年として読む下限**（仏暦 2443 年 = 西暦 1900 年）。タイ語の画面は年を仏暦で出す
 /// （`ui/src/i18n/plural.ts` の `calendarYear`）ので、見たとおり `year:2562` と打たれる。
 /// 仏暦と西暦は 543 年離れていて、この範囲の西暦（2443 年〜）に撮られた写真は無い——
@@ -369,6 +368,7 @@ fn gregorian_year(year: i64) -> Option<i64> {
     (MIN_YEAR..=MAX_YEAR).contains(&year).then_some(year)
 }
 
+/// 「何にも当たらない範囲」を作るための番兵（`day_from > day_to`）。
 const MIN_DAY_KEY: i64 = MIN_YEAR * 10000;
 const MAX_DAY_KEY: i64 = MAX_YEAR * 10000 + 1231;
 
