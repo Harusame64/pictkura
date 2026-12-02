@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { calendarYear } from "./i18n/plural.ts";
 import { type Camera, type DaySummary } from "./api";
 import { formatDayKey, t } from "./i18n";
-import { actionMatch, orderSearchAndActions } from "./paletteOrder";
+import { actionMatch, exactlyIn, orderSearchAndActions } from "./paletteOrder";
+import { fold } from "./textFold";
 import { asciiDigits } from "./direction";
 import { Icon, type IconName } from "./Icon";
 
@@ -74,7 +75,7 @@ export default function Palette({
     // アラビア語の配列の数字（`٢٠١٩`）も日付として読む（direction.ts）。打った字はそのまま残す——
     // 見出し（地域の数字）との照合と、検索に渡す語には元の字を使う
     const dateQ = asciiDigits(q);
-    const lower = q.toLowerCase();
+    const folded = fold(q);
     const out: PaletteItem[] = [];
 
     // 1. 日付ジャンプ: 「2019」「2019年8」「8月11」等の部分一致
@@ -116,7 +117,7 @@ export default function Palette({
 
     // 2. カメラで絞り込む
     const cameraHits = cameras
-      .filter((c) => !q || c.name.toLowerCase().includes(lower))
+      .filter((c) => !q || fold(c.name).includes(folded))
       .slice(0, MAX_PER_GROUP);
     for (const cam of cameraHits) {
       out.push({
@@ -141,7 +142,12 @@ export default function Palette({
         }
       : null;
     out.push(
-      ...orderSearchAndActions(search, actions, (a) => actionMatch(a.label, q, a.alias)),
+      ...orderSearchAndActions(
+        search,
+        actions,
+        (a) => actionMatch(a.label, q, a.alias),
+        (a) => exactlyIn(a.label, q, a.alias),
+      ),
     );
     return out;
   }, [input, summary, cameras, actions, onJumpDay, onSearch]);

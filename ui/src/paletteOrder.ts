@@ -12,41 +12,60 @@
  * **英語の名前でも当たる**（`alias`）。IME で変換する言語（日本語・中国語）では、英語のまま打てば
  * 変換と確定の手間が要らない（2026-10-07 利用者）。英語の名前は動詞から始まる（"Show all photos"）
  * ので、頭は**語ごと**に見る（"all" で当たる）
+ *
+ * **声調記号・アクセントは無視して比べる**（`textFold.ts`、#386）。「nhap」で「Nhập từ USB」に当たる。
+ * 記号まで打った人の分は上へ: 同じ組（頭・途中）の中では、記号まで合う操作を先に並べる
  */
+import { fold } from "./textFold.ts";
 
-/** `text` のどこかの語の頭から、`q`（小文字・前後の空白なし）が続くか */
+/** `text` のどこかの語の頭から、`q`（畳んだ・前後の空白なし）が続くか */
 function fromAWordStart(text: string, q: string): boolean {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = fold(text).split(/\s+/).filter(Boolean);
   return words.some((_, i) => words.slice(i).join(" ").startsWith(q));
 }
 
+/** 打った語の形を揃える（畳む前の、小文字・空白を1つに） */
+const tidy = (query: string) => query.trim().toLowerCase().replace(/\s+/g, " ");
+
 /**
  * 操作が、打った語にどう当たるか。`start`＝名前（今の言語）か英語の名前（`alias`）の語の頭、
- * `inside`＝どちらかの途中（今までの部分一致）、`null`＝当たらない。入力が空なら全部 `start`
+ * `inside`＝どちらかの途中（今までの部分一致）、`null`＝当たらない。入力が空なら全部 `start`。
+ * 声調記号・アクセントは無視する（`textFold.ts`）
  */
 export function actionMatch(
   label: string,
   query: string,
   alias?: string,
 ): "start" | "inside" | null {
-  const q = query.trim().toLowerCase().replace(/\s+/g, " ");
+  const q = fold(tidy(query));
   if (q === "") return "start";
   if (fromAWordStart(label, q) || (alias !== undefined && fromAWordStart(alias, q))) return "start";
-  const inside = (text: string) => text.toLowerCase().replace(/\s+/g, " ").includes(q);
+  const inside = (text: string) => fold(text).replace(/\s+/g, " ").includes(q);
   if (inside(label) || (alias !== undefined && inside(alias))) return "inside";
   return null;
 }
 
+/** 記号まで含めて、打ったとおりに名前（か英語の名前）に入っているか。同じ組の中で先に並べるのに使う */
+export function exactlyIn(label: string, query: string, alias?: string): boolean {
+  const q = tidy(query);
+  const has = (text: string) => text.toLowerCase().replace(/\s+/g, " ").includes(q);
+  return has(label) || (alias !== undefined && has(alias));
+}
+
 /**
  * 検索の候補（`search`。入力が空なら `null`）と操作を並べる: 語の頭に当たった操作 → 検索 →
- * 途中に当たった操作。操作どうしの並びは元のまま
+ * 途中に当たった操作。操作どうしの並びは元のまま——ただし `exact` を渡せば、各組の中で
+ * それが真の操作（記号まで打ったとおりに合う）を先にする
  */
 export function orderSearchAndActions<T>(
   search: T | null,
   actions: readonly T[],
   matchOf: (action: T) => "start" | "inside" | null,
+  exact?: (action: T) => boolean,
 ): T[] {
-  const start = actions.filter((a) => matchOf(a) === "start");
-  const inside = actions.filter((a) => matchOf(a) === "inside");
+  const exactFirst = (group: T[]) =>
+    exact === undefined ? group : [...group.filter(exact), ...group.filter((a) => !exact(a))];
+  const start = exactFirst(actions.filter((a) => matchOf(a) === "start"));
+  const inside = exactFirst(actions.filter((a) => matchOf(a) === "inside"));
   return search === null ? [...start, ...inside] : [...start, search, ...inside];
 }
