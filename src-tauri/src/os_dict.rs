@@ -11,7 +11,7 @@
 /// 画面の辞書のコード。**`ui/src/i18n/index.ts` の `DICTS` と同じ顔ぶれ**（下の升が見張る）
 pub const DICT_CODES: &[&str] = &[
     "en", "ja", "de", "es", "es-419", "zh", "zh-hant", "fr", "it", "ru", "pt", "ko", "ar", "he",
-    "vi", "hu",
+    "vi", "hu", "th",
 ];
 
 /// OS の言語の並びから、辞書のコードを1つ当てる。知らない言語ばかりなら英語
@@ -134,6 +134,7 @@ pub(crate) mod tests {
         assert_eq!(guess(&["iw".into()]), "he");
         assert_eq!(guess(&["vi-VN".into()]), "vi");
         assert_eq!(guess(&["hu-HU".into()]), "hu");
+        assert_eq!(guess(&["th-TH".into()]), "th");
         assert_eq!(guess(&["en-GB".into()]), "en");
         // 簡体字と繁体字
         assert_eq!(guess(&["zh-Hans-CN".into()]), "zh");
@@ -160,8 +161,8 @@ pub(crate) mod tests {
         assert_eq!(guess(&["es-u-nu-latn".into()]), "es");
         assert_eq!(guess(&["es-u-hc-h23".into()]), "es");
         // 知らない言語は飛ばして次を見る。全部知らなければ英語
-        assert_eq!(guess(&["th-TH".into(), "ja-JP".into()]), "ja");
-        assert_eq!(guess(&["th-TH".into()]), "en");
+        assert_eq!(guess(&["pl-PL".into(), "ja-JP".into()]), "ja");
+        assert_eq!(guess(&["pl-PL".into()]), "en");
         assert_eq!(guess(&[]), "en");
     }
 }

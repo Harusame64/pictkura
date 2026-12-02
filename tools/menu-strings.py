@@ -21,7 +21,7 @@
 
 **言語の綴りはOS側の綴り**（`zh_CN` / `zh_TW`）で、辞書のコード（`zh` / `zh-hant`）とは違う。
 """
-import json, subprocess, sys
+import json, re, subprocess, sys
 
 SWIFTUI = "/System/Library/Frameworks/SwiftUI.framework/Resources/MainMenu.loctable"
 APPKIT = "/System/Library/Frameworks/AppKit.framework/Resources/MenuCommands.loctable"
@@ -44,6 +44,7 @@ LOCALES = [
     ("he", "he"),
     ("vi", "vi"),
     ("hu", "hu"),
+    ("th", "th"),
 ]
 
 # (Rustのフィールド名, loctableのキー, どちらの表か)
@@ -105,6 +106,9 @@ def main() -> int:
             if v is None:
                 print(f"!! {spell} に {key!r} が無い", file=sys.stderr)
                 return 1
+            # **Apple は文法の印を `%[tt]@` のように `%@` の中へ書くことがある**（th。2026-12-02、タイ語を足した
+            # ときのゲート2）。`menu.rs` は素の `%@` しか差し替えないので、印を落として `%@` に揃える
+            v = re.sub(r"%\[[^\]]*\]@", "%@", v)
             rows.append(f'    {field}: "{rust_escape(v)}",')
         ident = code.upper().replace("-", "_")
         print(f"static {ident}: MenuText = MenuText {{")

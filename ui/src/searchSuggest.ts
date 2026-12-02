@@ -10,6 +10,8 @@
  * - 別名（`cam:` `type:` `年:` `カメラ:` `種類:`）で打っても値の候補を出す。差し込むときは打ったキーのまま
  */
 
+import { calendarYear } from "./i18n/plural.ts";
+
 /** 候補に出すキー（英語の綴り）。`hint` は呼ぶ側が言語の辞書から引く鍵 */
 export const SEARCH_KEYS = ["year", "camera", "kind", "folder", "fav", "pick"] as const;
 export type SearchKey = (typeof SEARCH_KEYS)[number];
@@ -85,7 +87,12 @@ export function suggest(
     // 全角の数字（`年:２０`）・アラビア・インド数字（`٢٠`）も、検索の文法が受けるので**年だけ** ASCII に揃えて比べる。
     // カメラ名は打ったとおりに比べる（名前の中の数字を揃えると別のカメラに当たった。PR #353 の codex）
     const digits = asciiDigits(value);
+    // 候補は画面の暦の年で出して差し込む（タイ語は仏暦の 2562。検索はどちらの年も受ける。`plural.ts` の `calendarYear`）。
+    // **差し込んだ年を検索が同じ年と読むものだけ**——検索は 2443 以上を仏暦と読むので、タイ語で 1800〜1899 年
+    // （仏暦 2343〜2442 は西暦と読まれる）や、どの言語でも西暦 2443 年以上（壊れた日付）は、選んでも当たらない
     return data.years
+      .filter((y) => searchYear(calendarYear(y.year)) === y.year)
+      .map((y) => ({ ...y, year: calendarYear(y.year) }))
       .filter((y) => String(y.year).startsWith(digits) && String(y.year) !== digits)
       .slice(0, max)
       .map((y) => ({ type: "year" as const, year: y.year, count: y.count, insert: `${typedKey}:${y.year} ` }));
@@ -142,13 +149,23 @@ export function applySuggestion(input: string, caret: number, s: Suggestion): { 
   return { value, caret: start + s.insert.length };
 }
 
+/**
+ * **検索が打たれた年をどの西暦と読むか**（`search.rs` の `gregorian_year` と同じ規則）。2443 以上は仏暦と読み、
+ * 543 を引く（仏暦 2443 = 西暦 1900）。範囲（1800〜9999）は呼ぶ側の `yearsOf` が見る
+ */
+export const BUDDHIST_ERA_FROM = 2443;
+export function searchYear(typed: number): number {
+  return typed >= BUDDHIST_ERA_FROM ? typed - 543 : typed;
+}
+
 /** 一覧の骨組み（日ごと）から、年ごとの枚数（新しい年から）。日付ではない日（0 以下）は数えない */
 export function yearsOf(summary: readonly { day_key: number; count: number }[]): { year: number; count: number }[] {
   const m = new Map<number, number>();
   for (const d of summary) {
     if (d.day_key <= 0) continue;
     const y = Math.floor(d.day_key / 10000);
-    // `year:` が受ける年だけ（search.rs の MIN_YEAR〜MAX_YEAR）。外の年を出すと、選んでも0件になる
+    // `year:` が受ける年だけ（search.rs の MIN_YEAR〜MAX_YEAR）。外の年を出すと、選んでも0件になる。
+    // 2443 以上は検索が仏暦と読むので、ここで落とさず `suggest` が画面の暦で往復するかを見る
     if (y < 1800 || y > 9999) continue;
     m.set(y, (m.get(y) ?? 0) + d.count);
   }

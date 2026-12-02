@@ -3537,10 +3537,6 @@ input[type="range"]:focus-visible {
   gap: var(--sp-2);
   margin-top: var(--sp-2);
 }
-/* 設定の中の普通のボタン（about・待っている取り込み・自動再生の設定を開く）。素の button は WebView2 で
-   アプリの書体も色も継がない */
-.about-links button,
-.settings-waiting button,
 /* サムネイルの置き場の上限（設定）。写真の大きさのつまみと同じ描き方で、幅いっぱい */
 .settings-cap-head {
   display: flex;
@@ -3578,6 +3574,10 @@ input[type="range"]:focus-visible {
 .settings-rebuild button {
   flex: none;
 }
+/* 設定の中の普通のボタン（about・待っている取り込み・自動再生の設定を開く）。素の button は WebView2 で
+   アプリの書体も色も継がない */
+.about-links button,
+.settings-waiting button,
 .settings-plain-button {
   padding: 4px 12px;
   border-radius: var(--radius-control);
@@ -3585,6 +3585,8 @@ input[type="range"]:focus-visible {
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
+  /* ボタンは既定ではページの字体を継がない。継がないと、タイ語が Tahoma・欧文が Arial で出た（#390 の win） */
+  font-family: inherit;
   font-size: var(--fs-sm);
 }
 .about-links button:hover:not(:disabled),

@@ -44,7 +44,7 @@
  */
 import { isolate } from "../direction.ts";
 import { folderExample } from "./folderExample.ts";
-import { num, one, year } from "./plural.ts";
+import { num, one } from "./plural.ts";
 import type { Dict } from "./ja.ts";
 
 /**
@@ -563,7 +563,7 @@ export const he: Dict = {
   bulkSendGoogle: "הוספה לתיקיית השליחה",
   bulkRemoveGoogle: "הסרה מתיקיית השליחה",
   calendarSendMonth: "הוספת החודש הזה לתיקיית השליחה",
-  calendarSendYear: (y: string) => `הוספת כל שנת ${year(y)} לתיקיית השליחה`,
+  calendarSendYear: (y: string) => `הוספת כל שנת ${y} לתיקיית השליחה`,
   googleSendSummary: (photoCount: number, videoCount: number, rawOnly: number, size: string) => {
     const parts: string[] = [];
     if (photoCount > 0) parts.push(photos(photoCount));

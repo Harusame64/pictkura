@@ -67,6 +67,7 @@ import { ar } from "./ar.ts";
 import { he } from "./he.ts";
 import { vi } from "./vi.ts";
 import { hu } from "./hu.ts";
+import { th } from "./th.ts";
 import { clockPart, num, setNumberLocale } from "./plural.ts";
 import { matchLocale } from "./match.ts";
 import { firstWeekdayFromOs } from "./weekday.ts";
@@ -91,6 +92,7 @@ const DICTS: Record<string, Dict> = {
   he,
   vi,
   hu,
+  th,
 };
 
 /**
@@ -116,6 +118,7 @@ export const LOCALES: { code: string; label: string }[] = [
   { code: "zh-hant", label: "繁體中文" },
   { code: "ko", label: "한국어" },
   { code: "vi", label: "Tiếng Việt" },
+  { code: "th", label: "ไทย" },
   { code: "ar", label: "العربية" },
   { code: "he", label: "עברית" },
 ];
@@ -448,8 +451,8 @@ export const firstWeekday: number = (() => {
   // `en-GB` と同じ粗さで、**地域の表を持ち込まない**というこの節の方針のほうを優先する
   // （直すなら「どの地域が日曜か」をCLDRから写すことになり、写した時点で古びる）
   const tag = formatLocale.toLowerCase();
-  // ヘブライ語も日曜（話されているのはほぼイスラエルで、週は日曜に始まる）
-  return tag.startsWith("ja") || tag.startsWith("en") || tag.startsWith("zh-hant") || tag.startsWith("he")
+  // ヘブライ語も日曜（話されているのはほぼイスラエルで、週は日曜に始まる）。タイも日曜（CLDR）
+  return tag.startsWith("ja") || tag.startsWith("en") || tag.startsWith("zh-hant") || tag.startsWith("he") || tag.startsWith("th")
     ? 0
     : 1;
 })();
