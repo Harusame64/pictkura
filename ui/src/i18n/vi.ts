@@ -110,7 +110,8 @@ export const vi: Dict = {
       ],
     },
   ] as { title: string; keys: [string, string][] }[],
-  navCameras: "Máy ảnh và thẻ nhớ",
+  /** 「và」でなく「&」: 横の「N thiết bị khác」と1行に収まらず 3px 足りなかった（win の実機、#385） */
+  navCameras: "Máy ảnh & thẻ nhớ",
   navLibraryFolders: "Thư mục thư viện",
   navDrives: "Ổ đĩa",
   navAddFolder: "Thêm thư mục",
