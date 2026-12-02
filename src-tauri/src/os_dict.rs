@@ -11,7 +11,7 @@
 /// 画面の辞書のコード。**`ui/src/i18n/index.ts` の `DICTS` と同じ顔ぶれ**（下の升が見張る）
 pub const DICT_CODES: &[&str] = &[
     "en", "ja", "de", "es", "es-419", "zh", "zh-hant", "fr", "it", "ru", "pt", "ko", "ar", "he",
-    "vi",
+    "vi", "hu",
 ];
 
 /// OS の言語の並びから、辞書のコードを1つ当てる。知らない言語ばかりなら英語
@@ -133,6 +133,7 @@ pub(crate) mod tests {
         assert_eq!(guess(&["iw-IL".into()]), "he");
         assert_eq!(guess(&["iw".into()]), "he");
         assert_eq!(guess(&["vi-VN".into()]), "vi");
+        assert_eq!(guess(&["hu-HU".into()]), "hu");
         assert_eq!(guess(&["en-GB".into()]), "en");
         // 簡体字と繁体字
         assert_eq!(guess(&["zh-Hans-CN".into()]), "zh");

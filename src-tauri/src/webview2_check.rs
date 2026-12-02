@@ -201,6 +201,11 @@ fn notice_for(code: &str) -> Notice {
                    Mở trang tải về? Sau khi cài đặt, hãy khởi động lại pictkura.",
             url: "https://developer.microsoft.com/vi-vn/microsoft-edge/webview2/",
         },
+        "hu" => Notice {
+            text: "A pictkura futtatásához a Microsoft Edge WebView2 futtatókörnyezet szükséges, de nem található.\n\n\
+                   Megnyitja a letöltési oldalt? A telepítés után indítsa el újra a pictkurát.",
+            url: "https://developer.microsoft.com/hu-hu/microsoft-edge/webview2/",
+        },
         _ => Notice {
             text: "pictkura needs the Microsoft Edge WebView2 Runtime, but it could not be found.\n\n\
                    Open the download page? After installing it, start pictkura again.",

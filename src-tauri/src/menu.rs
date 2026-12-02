@@ -436,6 +436,30 @@ static VI: MenuText = MenuText {
     help: "Trợ giúp",
 };
 
+static HU: MenuText = MenuText {
+    about: "A(z) %@ névjegye",
+    settings: "Beállítások…",
+    services: "Szolgáltatások",
+    hide: "A(z) %@ elrejtése",
+    hide_others: "Többi elrejtése",
+    quit: "Kilépés a(z) %@ appból",
+    file: "Fájl",
+    close_window: "Ablak bezárása",
+    edit: "Szerkesztés",
+    undo: "Visszavonás",
+    redo: "Ismétlés",
+    cut: "Kivágás",
+    copy: "Másolás",
+    paste: "Beillesztés",
+    select_all: "Összes kijelölése",
+    view: "Nézet",
+    fullscreen: "Váltás teljes képernyőre",
+    window: "Ablak",
+    minimize: "Kis méret",
+    zoom: "Nagyítás",
+    help: "Súgó",
+};
+
 /// 辞書のコードと、その語。**`ui/src/i18n/index.ts` の `DICTS` と同じ顔ぶれ**
 static TEXTS: &[(&str, &MenuText)] = &[
     ("en", &EN),
@@ -453,6 +477,7 @@ static TEXTS: &[(&str, &MenuText)] = &[
     ("ar", &AR),
     ("he", &HE),
     ("vi", &VI),
+    ("hu", &HU),
 ];
 
 /// 辞書のコードに対応する語を返す。**知らないコードは英語へ倒す**

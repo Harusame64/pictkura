@@ -43,6 +43,7 @@ LOCALES = [
     ("ar", "ar"),
     ("he", "he"),
     ("vi", "vi"),
+    ("hu", "hu"),
 ]
 
 # (Rustのフィールド名, loctableのキー, どちらの表か)
