@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { actionMatch, orderSearchAndActions } from "../src/paletteOrder.ts";
+import { actionMatch, exactlyIn, orderSearchAndActions } from "../src/paletteOrder.ts";
 import { ja } from "../src/i18n/ja.ts";
 import { en } from "../src/i18n/en.ts";
 import { zh } from "../src/i18n/zh.ts";
@@ -14,7 +14,6 @@ import { fr } from "../src/i18n/fr.ts";
 import { hu } from "../src/i18n/hu.ts";
 import { th } from "../src/i18n/th.ts";
 import { fold } from "../src/textFold.ts";
-import { exactlyIn } from "../src/paletteOrder.ts";
 
 const KEYS = [
   "importFromUsb",
@@ -104,11 +103,36 @@ test("đ は d と読む（結合記号ではない別の字）", () => {
   assert.equal(actionMatch("Đã nhập", "da"), "start");
 });
 
-test("外すのはラテン文字の記号だけ: 濁点・タイ語の声調記号は別の字として残す", () => {
+test("外すのはラテン文字に付いた記号だけ: 露語の й・日本語の濁点は別の字として残す", () => {
+  assert.equal(fold("Найти"), "найти", "й は и ではない（同じ U+0306 でも、キリル文字には付けたまま）");
+  assert.equal(actionMatch("Найти", "наи"), null, "й を含む語に и で当てない");
   assert.equal(fold("が"), "が", "か と が は別の語");
-  assert.equal(fold("ปักธง"), "ปักธง");
   assert.equal(actionMatch("ガイド", "カイ"), null, "濁点を外して当てない");
   assert.equal(actionMatch(th.importFromUsb, th.importFromUsb.slice(0, 3)), "start", "タイ語は打ったとおりに当たる");
+});
+
+test("記号ではない独立した字も素の字と読む（đ・ø・ł・ß）", () => {
+  assert.equal(fold("Đã"), "da");
+  assert.equal(fold("Ø"), "o");
+  assert.equal(fold("Łódź"), "lodz");
+  assert.equal(fold("Straße"), "strasse");
+});
+
+test("分解形（NFD）で打たれても、記号まで合う名前を先にする", () => {
+  assert.equal(exactlyIn("Bàn", "bàn".normalize("NFD")), true);
+});
+
+test("英語の名前（alias）は先に並べる理由にしない", () => {
+  // 英語の名前が「ban」そのものの Bàn より、今の言語の名前が「Ban」の操作を先に
+  const acts = [{ label: "Bàn", alias: "Ban" }, { label: "Ban nhạc", alias: "Band" }];
+  const by = (q: string) =>
+    orderSearchAndActions<{ label: string; alias: string }>(
+      null,
+      acts,
+      (a) => actionMatch(a.label, q, a.alias),
+      (a) => exactlyIn(a.label, q),
+    ).map((a) => a.label);
+  assert.deepEqual(by("ban"), ["Ban nhạc", "Bàn"]);
 });
 
 test("同じ組の中では、記号まで打ったとおりに合う操作を先に", () => {

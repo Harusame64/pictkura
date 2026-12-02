@@ -146,7 +146,7 @@ export default function Palette({
         search,
         actions,
         (a) => actionMatch(a.label, q, a.alias),
-        (a) => exactlyIn(a.label, q, a.alias),
+        (a) => exactlyIn(a.label, q),
       ),
     );
     return out;

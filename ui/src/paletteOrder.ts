@@ -24,8 +24,8 @@ function fromAWordStart(text: string, q: string): boolean {
   return words.some((_, i) => words.slice(i).join(" ").startsWith(q));
 }
 
-/** 打った語の形を揃える（畳む前の、小文字・空白を1つに） */
-const tidy = (query: string) => query.trim().toLowerCase().replace(/\s+/g, " ");
+/** 打った語の形を揃える（畳む前の、NFC・小文字・空白を1つに。分解形で打つ入力法もある） */
+const tidy = (query: string) => query.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
 
 /**
  * 操作が、打った語にどう当たるか。`start`＝名前（今の言語）か英語の名前（`alias`）の語の頭、
@@ -45,11 +45,12 @@ export function actionMatch(
   return null;
 }
 
-/** 記号まで含めて、打ったとおりに名前（か英語の名前）に入っているか。同じ組の中で先に並べるのに使う */
-export function exactlyIn(label: string, query: string, alias?: string): boolean {
-  const q = tidy(query);
-  const has = (text: string) => text.toLowerCase().replace(/\s+/g, " ").includes(q);
-  return has(label) || (alias !== undefined && has(alias));
+/**
+ * 記号まで含めて、打ったとおりに**今の言語の名前**に入っているか。同じ組の中で先に並べるのに使う。
+ * 英語の名前（`alias`）は見ない——見ると、英語の名前が ASCII の語に合う操作が、記号まで合う名前より先に来る
+ */
+export function exactlyIn(label: string, query: string): boolean {
+  return label.normalize("NFC").toLowerCase().replace(/\s+/g, " ").includes(tidy(query));
 }
 
 /**
