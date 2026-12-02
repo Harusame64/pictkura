@@ -8,9 +8,9 @@
  * - **⚑ は `megjelölés`**（旗を付ける）、**複数選択は `kijelölés`**（Windows・Apple の Select と同じ）。
  *   語根が違うので混ざらない。✕ は **`elvetendő`**（捨てる予定＝ボツの候補）。種類の絞り込みは `Típus`
  * - **OSの用語は引いてくる**。Apple の hu（loctable で確認）: `Mégsem`・`Törlés`・`Beállítások…`・
- *   `Mentés`・`Másolás`・`Teljes képernyő`・`Megnyitás a következővel`・`Dokumentumok`・`Fotók`・
+ *   `Mentés`・`Másolás`・`Teljes képernyő`・`Dokumentumok`・`Fotók`・
  *   `Importálás`・`Exportálás`・`Kedvencek`・`Diabemutató`・`Forgatás balra` / `jobbra`・
- *   macOS の `Rendszerbeállítások → Adatvédelem és biztonság`。Windows の hu: `Lomtár`・
+ *   macOS の `Rendszerbeállítások → Adatvédelem és biztonság`。Windows の hu: `Megnyitás ezzel`・`Lomtár`・
  *   `Automatikus lejátszás`・`Fájlkezelő`・`miniatűr`・OneDrive の `Csak online`。
  *   Microsoft Store の名（hu-HU の店のページで確かめた）: `HEIF képkiterjesztés`・`HEVC-videobővítmények`
  * - **ゴミ箱は Windows の `Lomtár`**——macOS は `Kuka` だが、配布の主戦場が Windows なので1つの語に揃える
@@ -86,7 +86,7 @@ export const hu: Dict = {
         ["Ctrl+1–3 / ⌘1–3", "Megnyitás a jobb gombos menü „Megnyitás ezzel: …” listájának 1–3. alkalmazásával"],
         ["F", "Kedvenc (★) be- és kikapcsolása"],
         ["I", "Fájl- és felvételi adatok (kamera, objektív, rekesz, záridő, ISO, gyújtótávolság, GPS)"],
-        ["Space", "Diabemutató. Videónál lejátszás / szünet"],
+        ["Szóköz", "Diabemutató. Videónál lejátszás / szünet"],
         ["1 / 0", "Az 1 vált a 100%-os tényleges méret ⇔ képernyőhöz igazítás között, a 0 mindig a képernyőhöz igazít"],
         ["L", "Videó ismétlése (ki → minden videó → ez a videó)"],
         ["Shift+← / →", "Videó: 5 másodperc vissza vagy előre"],
@@ -152,7 +152,7 @@ export const hu: Dict = {
   updateOnStart: "Új verzió keresése indításkor",
   updateOnStartNote:
     "Megkérdezi a GitHubtól a legújabb verzió nevét (naponta egyszer). Sem fotót, sem fájlnevet nem küld. Ha kikapcsolja, az alkalmazás egyáltalán nem használja a hálózatot, kivéve, ha a fenti „Frissítések keresése” gombra kattint",
-  viewerSlideshow: "Diabemutató (Space)",
+  viewerSlideshow: "Diabemutató (Szóköz)",
   extractSave: (key: string) => `A kép mentése fájlba (${key})`,
   extractCopy: (key: string) => `A kép másolása a vágólapra (${key})`,
   extractSaveTitle: "A kép mentési helye",
@@ -167,8 +167,8 @@ export const hu: Dict = {
   viewerRepeatOff: "Ismétlés: ki (L)",
   viewerRepeatAll: "Ismétlés: minden videó (L)",
   viewerRepeatOne: "Ismétlés: ez a videó (L)",
-  videoPlay: "Lejátszás (Space)",
-  videoPause: "Szünet (Space)",
+  videoPlay: "Lejátszás (Szóköz)",
+  videoPause: "Szünet (Szóköz)",
   videoBack: (n: number) => `${num(n)} másodperc vissza`,
   videoForward: (n: number) => `${num(n)} másodperc előre`,
   videoSeek: "Lejátszási pozíció",
@@ -338,7 +338,7 @@ export const hu: Dict = {
   wizardDestination: "Célmappa",
   wizardChangeDestination: "Módosítás",
   wizardStructure: "Mappaszerkezet",
-  wizardImportButton: (n: number) => `${num(n)} importálása`,
+  wizardImportButton: (n: number) => `${num(n)} elem importálása`,
   wizardImportAll: "Az egész mappa importálása (az almappákkal együtt)",
   wizardImportAllShort: "Egész mappa",
   wizardDeep: "Almappákkal együtt",
@@ -543,7 +543,7 @@ export const hu: Dict = {
   googleFolderCreated: (path: string) =>
     `Új mappa jött létre: ${path}. Ha a Google Fotókat használja: ezt a mappát is vegye fel a „Mappák biztonsági mentése” beállításba.`,
   googleSendNothing: "Nincs mit a mappába tenni.",
-  googleSendConfirmOk: "Mehet",
+  googleSendConfirmOk: "Elhelyezés",
   googleSent: (total: number, already: number) =>
     `${num(total)} elem a kimenő mappába került${already > 0 ? ` (ebből ${num(already)} már ott volt)` : ""}`,
   googleSentCloudOnly: (n: number) =>

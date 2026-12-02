@@ -1702,7 +1702,7 @@ test("ハンガリー語の辞書は、変数の直後に語尾を付けず、�
   // 語尾（-ba/-be・-val/-vel・-t …）と冠詞（a/az）は前の語の音で形が変わるので、名前・パス・数の直後に
   // 付けると値次第で誤る。名詞を後ろに置いてそちらに付ける（`a(z) „${name}” mappát`・`${num(n)} fotót`）
   const src = readFileSync(new URL("../src/i18n/hu.ts", import.meta.url), "utf8");
-  const suffixed = [...src.matchAll(/\$\{[^}]*\}["”’»]*[-\p{L}]/gu)].map((m) => m[0]);
+  const suffixed = [...src.matchAll(/\$\{[^}]*\}["”’»')]*[-\p{L}]/gu)].map((m) => m[0]);
   assert.deepEqual(suffixed, []);
   const article = [...src.matchAll(/(?<![\p{L}(])[Aa]z? [„"]?\$\{/gu)].map((m) => m[0]);
   assert.deepEqual(article, []);
