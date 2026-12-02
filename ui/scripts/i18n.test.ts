@@ -1115,8 +1115,7 @@ const SAME_AS_EN: Record<string, string[]> = {
     "rejectChip", // 記号と数だけ
     "wizardCapped", // 数だけ
   ],
-  vi: [
-    "actualSizeBadge", // `1:1`
+  ko: [
     "appName",
     "burstChipShort", // `▤ 12`: 記号と数だけ
     "exifIso",
@@ -1125,7 +1124,8 @@ const SAME_AS_EN: Record<string, string[]> = {
     "listSeparator",
     "rejectChip", // 記号と数だけ
   ],
-  ko: [
+  vi: [
+    "actualSizeBadge", // `1:1`
     "appName",
     "burstChipShort", // `▤ 12`: 記号と数だけ
     "exifIso",

@@ -143,7 +143,7 @@ export const vi: Dict = {
   rejectGateRestore: "Giữ lại",
   rejectGateBack: "Quay lại",
   rejectGateDiscard: "Đóng mà không xóa",
-  rejectGateConfirm: (n: number) => `Bỏ ${num(n)} ảnh vào Thùng rác`,
+  rejectGateConfirm: (n: number) => `Chuyển ${num(n)} ảnh vào Thùng rác`,
   rejectGateTrashing: (done: number, total: number) =>
     `Đang chuyển… (${num(done)} / ${num(total)})`,
   updateFound: (v: string) => `Đã có phiên bản mới ${v}`,
