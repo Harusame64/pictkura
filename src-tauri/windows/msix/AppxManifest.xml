@@ -54,6 +54,7 @@
     <Resource Language="ko" />
     <Resource Language="ar" />
     <Resource Language="he" />
+    <Resource Language="vi" />
   </Resources>
 
   <Applications>

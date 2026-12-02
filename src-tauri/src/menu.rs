@@ -412,6 +412,30 @@ static HE: MenuText = MenuText {
     help: "עזרה",
 };
 
+static VI: MenuText = MenuText {
+    about: "Giới thiệu về %@",
+    settings: "Cài đặt…",
+    services: "Dịch vụ",
+    hide: "Ẩn %@",
+    hide_others: "Ẩn các mục khác",
+    quit: "Thoát %@",
+    file: "Tệp",
+    close_window: "Đóng Cửa sổ",
+    edit: "Sửa",
+    undo: "Hoàn tác",
+    redo: "Làm lại",
+    cut: "Cắt",
+    copy: "Sao chép",
+    paste: "Dán",
+    select_all: "Chọn tất cả",
+    view: "Xem",
+    fullscreen: "Chuyển sang toàn màn hình",
+    window: "Cửa sổ",
+    minimize: "Thu nhỏ",
+    zoom: "Thu phóng",
+    help: "Trợ giúp",
+};
+
 /// 辞書のコードと、その語。**`ui/src/i18n/index.ts` の `DICTS` と同じ顔ぶれ**
 static TEXTS: &[(&str, &MenuText)] = &[
     ("en", &EN),
@@ -428,6 +452,7 @@ static TEXTS: &[(&str, &MenuText)] = &[
     ("ko", &KO),
     ("ar", &AR),
     ("he", &HE),
+    ("vi", &VI),
 ];
 
 /// 辞書のコードに対応する語を返す。**知らないコードは英語へ倒す**
