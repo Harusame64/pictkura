@@ -277,8 +277,8 @@ On first launch your **Pictures** folder, if there is one, is added automaticall
 beside it removes it; no photos are deleted). For other folders, or if nothing was added, use
 **Add a folder** at the bottom of the left pane, or pick a drive. Scanning starts immediately and the grid fills in by date.
 
-> On Windows, Pictures is often on OneDrive: online-only photos download as you scroll to
-> them ([details](#caveats-and-known-gaps)).
+> On Windows, Pictures is often on OneDrive. Online-only photos show OneDrive's own thumbnail
+> in the grid and download when you open one full size ([details](#caveats-and-known-gaps)).
 
 > From the second launch onwards, pictkura reads the NTFS change journal and only visits
 > **files that changed since last time**.
@@ -559,7 +559,7 @@ there the picture comes from the OS, not from pictkura. What sits behind it:
 
 | Topic | Detail |
 |---|---|
-| **Files that only exist in the cloud** | pictkura **never downloads them on its own**. OneDrive "online-only" files still appear in the grid, with dimensions and capture date taken from what the OS already knows — that fallback is the Windows Shell, so it is Windows only (duration is not available there either). The real file is fetched only when you actually look at that photo — when its tile scrolls into view, or when you open it in the viewer — or when you copy or move it to a folder, copy it to the clipboard, or print it |
+| **Files that only exist in the cloud** | pictkura **never downloads them on its own**. OneDrive "online-only" files still appear in the grid, with dimensions and capture date taken from what the OS already knows — that fallback is the Windows Shell, so it is Windows only (duration is not available there either). On Windows the grid borrows the thumbnail OneDrive already gives File Explorer, so scrolling downloads nothing. The real file is fetched only when you actually look at that photo — when you open it in the viewer, or on macOS also when its tile scrolls into view — or when you copy or move it to a folder, copy it to the clipboard, or print it |
 | **HEIC / HEVC need OS components on Windows** | **No HEVC decoder is bundled** — patent licensing applies to shipping one, so pictkura uses whatever the OS already has. On **Windows** that means installing "HEIF Image Extensions" (free) plus "HEVC Video Extensions" (paid) before HEIC photos get a picture. On **macOS there is nothing to install**: ImageIO and the HEVC decoder ship with the system. **Linux** has no route yet |
 | **Video thumbnails go only as far as the OS can open the container** | On **Windows** the Shell provides them: `.avi` and HEVC `.mov` measured working, `.m2ts` never checked, and anything the OS has no handler or codec for comes back empty. On **macOS** AVFoundation provides them: `mp4` and `mov` measured working with H.264 and with HEVC (`hvc1`) samples, `.avi` measured empty, every other container untested. **Linux** (distro thumbnailers) is not wired up at all |
 | **Duration and dimensions outside `mp4` `m4v` `mov` `3gp`** | Read straight from the container header for those four. Whatever the header did not give up is asked of the **Windows** Shell, which is also the only source for the other containers — measured with a synthetic `.m2ts`, the rest never checked. On **macOS** and **Linux** there is no such fallback, so those containers show no duration or dimensions and the date falls back to the file name or modification time |
