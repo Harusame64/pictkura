@@ -678,13 +678,45 @@ impl Config {
     }
 
     /// ファイルへ保存する。親ディレクトリがなければ作成する。
+    ///
+    /// **設定ファイルを直接開かない。** 隣に書いて、ディスクまで降ろしてから名前を付け替える
+    /// （`extract::write_to` と同じ形）。直接書くと、保存の途中で電源が落ちたときに
+    /// 半端な設定が残る（pictkura-dev #84）:
+    /// - 読めない中身なら、起動が `Config::load` で止まって何も出ない
+    /// - 0 バイトなら既定値で読まれ、ルートが空のまま起動時の走査が**ライブラリの行を全部消す**
+    ///
+    /// 付け替えなら、残るのは前の設定か新しい設定のどちらかだけになる。
     pub fn save(&self, path: &Path) -> Result<(), ConfigError> {
+        use std::io::Write;
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        std::fs::write(path, self.to_toml_string()?)?;
+        let text = self.to_toml_string()?;
+        let tmp = part_file_beside(path);
+        let written = (|| -> std::io::Result<()> {
+            let mut f = std::fs::File::create(&tmp)?;
+            f.write_all(text.as_bytes())?;
+            f.sync_all()?;
+            drop(f);
+            std::fs::rename(&tmp, path)
+        })();
+        if let Err(e) = written {
+            // 半端なものを置き去りにしない（付け替えに失敗した場合も）
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e.into());
+        }
         Ok(())
     }
+}
+
+/// 設定ファイルの隣に置く作業用の名前（`extract::part_file_beside` と同じ形）。
+/// プロセスと回数を名前に入れるので、同時の保存でも互いの書きかけを踏まない。
+fn part_file_beside(dest: &Path) -> std::path::PathBuf {
+    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let mut name = dest.file_name().unwrap_or_default().to_os_string();
+    name.push(format!(".{}-{n}.pk-part", std::process::id()));
+    dest.with_file_name(name)
 }
 
 #[cfg(test)]
@@ -1214,5 +1246,57 @@ verify_after_copy = true
 
         u.check_on_start = false;
         assert!(!u.due(day * 200), "切ってあれば何があっても行かない");
+    }
+
+    /// pictkura-dev #84: 保存は**前のファイルを書き換えずに、名前を付け替える**。
+    /// 停電そのものは試験で起こせないので、付け替えたことを別名（ハードリンク）で見る:
+    /// 直接書くと別名の側も新しい中身になり、付け替えなら前の中身のまま残る。
+    #[test]
+    fn save_replaces_the_file_instead_of_writing_into_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("pictkura.toml");
+        let mut old = Config::default();
+        old.library.roots = vec![PathBuf::from("D:/old")];
+        old.save(&path).unwrap();
+        let alias = dir.path().join("alias.toml");
+        std::fs::hard_link(&path, &alias).unwrap();
+
+        let mut new = Config::default();
+        new.library.roots = vec![PathBuf::from("D:/new")];
+        new.save(&path).unwrap();
+
+        assert_eq!(
+            Config::load(&path).unwrap().library.roots,
+            vec![PathBuf::from("D:/new")]
+        );
+        assert_eq!(
+            Config::load(&alias).unwrap().library.roots,
+            vec![PathBuf::from("D:/old")],
+            "前のファイルの中身が書き換わった＝付け替えていない"
+        );
+        let left: Vec<_> = std::fs::read_dir(dir.path())
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|n| n.ends_with(".pk-part"))
+            .collect();
+        assert!(left.is_empty(), "書きかけが残った: {left:?}");
+    }
+
+    /// 付け替えに失敗したら、前の設定に触らず、書きかけも残さない（行き先がフォルダで付け替えられない場合）。
+    #[test]
+    fn a_failed_save_leaves_no_part_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("pictkura.toml");
+        std::fs::create_dir(&path).unwrap();
+        std::fs::write(path.join("keep"), "x").unwrap();
+
+        assert!(Config::default().save(&path).is_err());
+        assert!(path.join("keep").exists());
+        let left: Vec<_> = std::fs::read_dir(dir.path())
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|n| n.ends_with(".pk-part"))
+            .collect();
+        assert!(left.is_empty(), "書きかけが残った: {left:?}");
     }
 }
