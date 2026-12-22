@@ -38,7 +38,11 @@ accepted = [
 # 0.9.1 no longer emits the per-file notices of rav1d, ring, mozjpeg-sys and
 # schemars_derive; those sections were carried over by hand. Then append the npm part:
 #   node ui/scripts/licenses.mjs >> THIRD-PARTY-LICENSES.txt
-targets = ["x86_64-pc-windows-gnu", "aarch64-apple-darwin"]
+targets = [
+    "x86_64-pc-windows-msvc",
+    "x86_64-pc-windows-gnu",
+    "aarch64-apple-darwin",
+]
 
 ignore-dev-dependencies = true
 ignore-build-dependencies = false
