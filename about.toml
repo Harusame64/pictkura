@@ -32,8 +32,13 @@ accepted = [
     "NCSA",
 ]
 
-# 配布対象。macOS/Linux を配るときはここへ足して作り直す
-targets = ["x86_64-pc-windows-gnu"]
+# 配布対象（Windows と macOS）。Linux を配るときはここへ足して作り直す
+#
+# When regenerating, compare the result with the previous file. As of 2026-12, cargo-about
+# 0.9.1 no longer emits the per-file notices of rav1d, ring, mozjpeg-sys and
+# schemars_derive; those sections were carried over by hand. Then append the npm part:
+#   node ui/scripts/licenses.mjs >> THIRD-PARTY-LICENSES.txt
+targets = ["x86_64-pc-windows-gnu", "aarch64-apple-darwin"]
 
 ignore-dev-dependencies = true
 ignore-build-dependencies = false
