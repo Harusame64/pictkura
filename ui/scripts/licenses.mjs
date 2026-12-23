@@ -60,7 +60,16 @@ out.push("");
 const sorted = [...found].sort(([, a], [, b]) => a.name.localeCompare(b.name));
 for (const [dir, pkg] of sorted) {
   const name = pkg.name;
-  const files = readdirSync(dir).filter((f) => /^licen[cs]e/i.test(f));
+  // `.spdx` is metadata, not a license text (all that @tauri-apps/plugin-dialog ships)
+  const licenseFiles = (d) =>
+    readdirSync(d).filter((f) => /^licen[cs]e/i.test(f) && !/\.spdx$/i.test(f));
+  let from = dir;
+  let files = licenseFiles(from);
+  if (files.length === 0 && name.startsWith("@tauri-apps/plugin-")) {
+    // The plugins are published under the same MIT / Apache-2.0 texts as the API package
+    from = resolvePkgDir("@tauri-apps/api", dir) ?? dir;
+    files = licenseFiles(from);
+  }
   const repo =
     typeof pkg.repository === "string" ? pkg.repository : (pkg.repository?.url ?? "");
 
@@ -77,7 +86,7 @@ for (const [dir, pkg] of sorted) {
   }
   for (const file of files) {
     if (files.length > 1) out.push(`[${file}]`);
-    out.push(readFileSync(join(dir, file), "utf8").trimEnd());
+    out.push(readFileSync(join(from, file), "utf8").trimEnd());
     out.push("");
   }
 }

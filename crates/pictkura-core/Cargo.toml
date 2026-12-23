@@ -48,7 +48,8 @@ rav1d = { version = "1.1", default-features = false, features = [
     "asm",
 ] }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
-filetime = "0.2"
+# Held below 0.2.30, which deprecates the functions we call (clippy runs with -D warnings).
+filetime = ">=0.2, <0.2.30"
 notify-debouncer-mini = "0.5"
 
 # USNジャーナル（段階B-1）用のWin32 API宣言

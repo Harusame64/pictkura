@@ -28,7 +28,12 @@ tauri-plugin-single-instance = "2"
 # （2026-09-01 実測、dev #16）。**辞書を選ぶのはこちら**
 sys-locale = "0.3"
 # 削除はゴミ箱へ入れる（完全削除にしない）
-trash = "5"
+# Pinned: later releases change how deletion behaves on Windows. 5.2.9 starts passing
+# network-share paths to the shell, whose delete is permanent and unprompted where there
+# is no recycle bin; 5.4 recycles one file at a time and refuses what the bin cannot take.
+# Check deletion on a real machine (USB, network share, oversized files, speed of large
+# batches) before moving.
+trash = "=5.2.6"
 sysinfo = { version = "0.33", default-features = false, features = ["disk"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -38,7 +43,8 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 # 起動時に1回、GitHubのReleases APIを叩く（設定で切れる）。reqwestではなくこれを選ぶのは、
 # 非同期ランタイムを持ち込まず `spawn_blocking` の中でそのまま書けるため。
 # プロキシは環境変数（HTTP(S)_PROXY）だけを見る——Windowsのシステムプロキシ設定は読まない
-ureq = "3"
+# Held below 3.6: that release switches rustls from ring to aws-lc-rs, a C library.
+ureq = ">=3, <3.6"
 
 # 空の理由を答える確認に、**有限時間の待ち**（`time`）と、ルートごとの探りに
 # 相乗りするための受け口（`sync` の `watch`）が要る。刺さったマウントでは
